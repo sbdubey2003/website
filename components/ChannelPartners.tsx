@@ -216,16 +216,18 @@ const ChannelPartners: React.FC = () => {
 
           <div className="flex animate-marquee space-x-6 sm:space-x-8 items-center">
             {marqueePartners.concat(marqueePartners).map((partner, pIdx) => (
-              <div 
-                key={pIdx} 
+              <button
+                type="button"
+                key={pIdx}
                 className="h-14 px-6 py-2.5 rounded-xl bg-white border border-slate-200/80 shadow-2xs hover:shadow-md hover:border-blue-400 hover:scale-105 transition-all duration-200 flex items-center justify-center flex-shrink-0 cursor-pointer group"
                 title={`Authorized Partner: ${partner.name}`}
+                aria-label={`Inquire about ${partner.name}`}
                 onClick={() => handleInquire(partner.name)}
               >
                 <div className="flex items-center justify-center transition-transform duration-200 group-hover:scale-110">
                   {partner.logo}
                 </div>
-              </div>
+              </button>
             ))}
           </div>
         </div>

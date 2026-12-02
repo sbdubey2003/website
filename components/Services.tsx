@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useRouter } from '../router';
+import { trackEvent } from '../utils/analytics';
 import {
   DesktopIcon,
   LaptopIcon,
@@ -257,11 +258,11 @@ const Services: React.FC = () => {
               {/* Bottom: Partner Brands & Action */}
               <div className="pt-4 border-t border-slate-100">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-600">
                     OEM Brands &amp; Systems
                   </span>
-                  <span className="text-[10px] font-semibold text-emerald-600 flex items-center">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1"></span>
+                  <span className="text-[10px] font-semibold text-emerald-700 flex items-center">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 mr-1"></span>
                     Genuine Parts
                   </span>
                 </div>
@@ -283,7 +284,10 @@ const Services: React.FC = () => {
                   </Link>
                   <button
                     type="button"
-                    onClick={() => handleServiceSelect(service.contactOption, service.title)}
+                    onClick={() => {
+                      trackEvent('get_quote_click', { location: `service_card_${service.slug}` });
+                      handleServiceSelect(service.contactOption, service.title);
+                    }}
                     className="py-2.5 px-3 rounded-xl text-xs font-bold text-slate-700 bg-slate-50 hover:bg-primary-600 hover:text-white border border-slate-200 hover:border-primary-600 transition duration-200 flex items-center justify-center space-x-1"
                   >
                     <span>Get Quote</span>

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from '../router';
 import { SITE_CONFIG } from '../data/siteConfig';
+import { trackEvent } from '../utils/analytics';
 import { PhoneIcon, WhatsAppIcon, ArrowRightIcon } from './Icons';
 
 const CTA: React.FC = () => {
@@ -26,6 +27,7 @@ const CTA: React.FC = () => {
             <div className="flex flex-wrap justify-center items-center gap-4">
               <Link
                 to="/contact"
+                onClick={() => trackEvent('get_quote_click', { location: 'cta_banner' })}
                 className="group px-8 py-4 rounded-xl text-base font-bold text-slate-900 bg-white hover:bg-blue-50 shadow-xl hover:shadow-2xl transform hover:-translate-y-1 transition duration-300 flex items-center space-x-2.5 cursor-pointer"
               >
                 <span className="text-slate-900 font-extrabold group-hover:text-primary-700 transition-colors">
@@ -36,6 +38,7 @@ const CTA: React.FC = () => {
 
               <a
                 href={SITE_CONFIG.phones[0].href}
+                onClick={() => trackEvent('tel_click', { location: 'cta_banner' })}
                 className="px-7 py-4 rounded-xl text-base font-semibold text-white bg-blue-900/60 hover:bg-blue-900/80 border border-white/20 transition duration-300 flex items-center space-x-2"
               >
                 <PhoneIcon className="w-4 h-4 text-blue-200" />
@@ -46,7 +49,8 @@ const CTA: React.FC = () => {
                 href={SITE_CONFIG.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-6 py-4 rounded-xl text-base font-semibold text-white bg-emerald-600 hover:bg-emerald-500 shadow-md transition duration-300 flex items-center space-x-2"
+                onClick={() => trackEvent('whatsapp_click', { location: 'cta_banner' })}
+                className="px-6 py-4 rounded-xl text-base font-semibold text-white bg-emerald-700 hover:bg-emerald-800 shadow-md transition duration-300 flex items-center space-x-2"
               >
                 <WhatsAppIcon className="w-5 h-5" />
                 <span>WhatsApp Now</span>

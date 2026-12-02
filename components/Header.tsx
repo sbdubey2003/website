@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useRouter } from '../router';
 import { SITE_CONFIG } from '../data/siteConfig';
+import { trackEvent } from '../utils/analytics';
+import { BrandLogoPicture } from './OptimizedImage';
 import {
   NetworkWiredIcon,
   DesktopIcon,
@@ -87,7 +89,11 @@ const Header: React.FC = () => {
             <span className="text-slate-500 font-medium">Faridabad, Delhi NCR &amp; Across India</span>
           </div>
           <div className="flex items-center space-x-5 font-medium">
-            <a href={SITE_CONFIG.phones[0].href} className="flex items-center text-slate-700 hover:text-primary-600 transition">
+            <a
+              href={SITE_CONFIG.phones[0].href}
+              onClick={() => trackEvent('tel_click', { location: 'header_top' })}
+              className="flex items-center text-slate-700 hover:text-primary-600 transition"
+            >
               <PhoneIcon className="w-3 h-3 mr-1 text-primary-600" />
               <span>{SITE_CONFIG.phones[0].display}</span>
             </a>
@@ -95,7 +101,8 @@ const Header: React.FC = () => {
               href={SITE_CONFIG.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center text-emerald-600 hover:text-emerald-700 transition"
+              onClick={() => trackEvent('whatsapp_click', { location: 'header_top' })}
+              className="flex items-center text-emerald-700 hover:text-emerald-800 transition"
             >
               <WhatsAppIcon className="w-3 h-3 mr-1" />
               <span>WhatsApp Direct</span>
@@ -115,15 +122,10 @@ const Header: React.FC = () => {
           <div className="flex justify-between items-center">
             {/* Logo */}
             <Link to="/" className="flex items-center group py-0.5">
-              <img
-                src="/logo.jpeg"
+              <BrandLogoPicture
                 alt="N4T - Network 4 Technologies Logo"
-                width={523}
-                height={255}
+                priority={true}
                 className="w-36 sm:w-44 md:w-52 h-auto max-h-12 sm:max-h-13 md:max-h-14 object-contain transition-transform duration-200 group-hover:scale-105"
-                onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
-                  e.currentTarget.src = '/logo.png';
-                }}
               />
             </Link>
 
@@ -251,6 +253,7 @@ const Header: React.FC = () => {
 
               <Link
                 to="/contact"
+                onClick={() => trackEvent('get_quote_click', { location: 'header_desktop' })}
                 className="inline-flex items-center justify-center px-6 py-2.5 rounded-full text-sm font-bold text-white bg-gradient-to-r from-primary-600 to-secondary-600 hover:from-primary-700 hover:to-secondary-700 shadow-md shadow-blue-500/20 hover:shadow-lg transition duration-200"
               >
                 <span>Get Instant Quote</span>
@@ -385,13 +388,20 @@ const Header: React.FC = () => {
 
                   <Link
                     to="/contact"
-                    onClick={() => setIsMenuOpen(false)}
+                    onClick={() => {
+                      setIsMenuOpen(false);
+                      trackEvent('get_quote_click', { location: 'header_mobile' });
+                    }}
                     className="w-full text-center block bg-gradient-to-r from-primary-600 to-secondary-600 text-white font-bold py-3 px-6 rounded-xl shadow-md"
                   >
                     Get Free Quote
                   </Link>
-                  <div className="flex justify-around items-center mt-3 text-xs text-slate-500">
-                    <a href={SITE_CONFIG.phones[0].href} className="flex items-center text-primary-600 font-semibold">
+                  <div className="flex justify-around items-center mt-3 text-xs text-slate-600">
+                    <a
+                      href={SITE_CONFIG.phones[0].href}
+                      onClick={() => trackEvent('tel_click', { location: 'header_mobile' })}
+                      className="flex items-center text-primary-600 font-semibold py-1"
+                    >
                       <PhoneIcon className="w-3.5 h-3.5 mr-1" />
                       {SITE_CONFIG.phones[0].display}
                     </a>
@@ -399,7 +409,8 @@ const Header: React.FC = () => {
                       href={SITE_CONFIG.whatsappUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center text-emerald-600 font-semibold"
+                      onClick={() => trackEvent('whatsapp_click', { location: 'header_mobile' })}
+                      className="flex items-center text-emerald-700 font-semibold py-1"
                     >
                       <WhatsAppIcon className="w-3.5 h-3.5 mr-1" />
                       WhatsApp

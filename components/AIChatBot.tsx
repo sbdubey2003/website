@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { trackEvent } from '../utils/analytics';
 
 export interface ChatMessage {
   id: string;
@@ -12,8 +13,8 @@ export interface ChatMessage {
   }>;
 }
 
-export const AIChatBot: React.FC = () => {
-  const [isOpen, setIsOpen] = useState(false);
+export const AIChatBot: React.FC<{ defaultOpen?: boolean }> = ({ defaultOpen = false }) => {
+  const [isOpen, setIsOpen] = useState(defaultOpen);
   const [messages, setMessages] = useState<ChatMessage[]>(() => {
     return [
       {
@@ -528,9 +529,11 @@ export const AIChatBot: React.FC = () => {
 
   const handleActionClick = (action: { actionType: string; payload: string }) => {
     if (action.actionType === 'whatsapp') {
+      trackEvent('whatsapp_click', { location: 'ai_chatbot' });
       const url = `https://wa.me/message/PTHIABDDRPO4E1?text=${encodeURIComponent(action.payload)}`;
       window.open(url, '_blank');
     } else if (action.actionType === 'call') {
+      trackEvent('tel_click', { location: 'ai_chatbot' });
       window.location.href = `tel:${action.payload}`;
     } else if (action.actionType === 'scroll') {
       const element = document.getElementById(action.payload);
@@ -615,15 +618,16 @@ export const AIChatBot: React.FC = () => {
       {/* Floating Trigger Button */}
       {!isOpen && (
         <button
+          type="button"
           onClick={() => setIsOpen(true)}
-          className="relative group flex items-center space-x-2.5 px-5 py-3.5 rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500 text-white shadow-2xl hover:shadow-blue-500/50 hover:scale-105 active:scale-95 transition-all duration-300 focus:outline-none border border-white/20"
-          aria-label="Open N4T AI Chatbot"
+          className="relative group flex items-center space-x-2.5 px-5 py-3.5 rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-600 text-white shadow-2xl hover:shadow-blue-500/50 hover:scale-105 active:scale-95 transition-all duration-300 focus:outline-none border border-white/20"
+          aria-label="Ask N4T AI 24x7 IT Quotes and Help"
         >
           {/* Outer Pulsing Glow */}
           <span className="absolute -inset-1 rounded-full bg-blue-500 opacity-40 group-hover:opacity-75 animate-ping duration-1000 pointer-events-none"></span>
 
           {/* Robot / AI Icon */}
-          <span className="relative z-10 flex items-center justify-center text-2xl">
+          <span className="relative z-10 flex items-center justify-center text-2xl" aria-hidden="true">
             🤖
           </span>
 
@@ -632,8 +636,8 @@ export const AIChatBot: React.FC = () => {
               <span>Ask N4T AI</span>
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
             </div>
-            <div className="text-[10px] text-cyan-200 font-medium leading-tight">
-              24x7 IT Quotes & Help
+            <div className="text-[10px] text-cyan-100 font-medium leading-tight">
+              24x7 IT Quotes &amp; Help
             </div>
           </div>
 

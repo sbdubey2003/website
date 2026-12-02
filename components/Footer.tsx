@@ -1,6 +1,8 @@
 import React from 'react';
 import { Link } from '../router';
 import { SITE_CONFIG } from '../data/siteConfig';
+import { trackEvent } from '../utils/analytics';
+import { BrandLogoPicture } from './OptimizedImage';
 import {
   FacebookIcon,
   YoutubeIcon,
@@ -22,15 +24,10 @@ const Footer: React.FC = () => {
           <div className="lg:col-span-4">
             <div className="mb-5">
               <Link to="/" className="inline-block">
-                <img
-                  src="/logo.jpeg"
+                <BrandLogoPicture
                   alt="N4T - Network 4 Technologies Logo"
-                  width={523}
-                  height={255}
+                  priority={false}
                   className="w-48 sm:w-56 h-auto max-h-16 md:max-h-20 object-contain"
-                  onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
-                    e.currentTarget.src = '/logo.png';
-                  }}
                 />
               </Link>
             </div>
@@ -71,7 +68,8 @@ const Footer: React.FC = () => {
                 href={SITE_CONFIG.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-9 h-9 rounded-xl bg-emerald-50 hover:bg-emerald-600 border border-emerald-200 text-emerald-600 hover:text-white flex items-center justify-center transition duration-200 shadow-sm"
+                onClick={() => trackEvent('whatsapp_click', { location: 'footer_social' })}
+                className="w-9 h-9 rounded-xl bg-emerald-50 hover:bg-emerald-700 border border-emerald-200 text-emerald-700 hover:text-white flex items-center justify-center transition duration-200 shadow-sm"
                 aria-label="WhatsApp"
               >
                 <WhatsAppIcon className="w-4 h-4" />
@@ -168,27 +166,32 @@ const Footer: React.FC = () => {
                 <span>{SITE_CONFIG.address.display}</span>
               </div>
               <div className="flex items-start">
-                <PhoneIcon className="w-4 h-4 text-primary-600 mr-2.5 mt-0.5 flex-shrink-0" />
-                <div>
+                <PhoneIcon className="w-4 h-4 text-primary-600 mr-2.5 mt-1.5 flex-shrink-0" />
+                <div className="space-y-1">
                   {SITE_CONFIG.phones.map((phone) => (
-                    <a key={phone.href} href={phone.href} className="hover:text-primary-600 block font-mono font-medium">
+                    <a
+                      key={phone.href}
+                      href={phone.href}
+                      onClick={() => trackEvent('tel_click', { location: 'footer' })}
+                      className="hover:text-primary-600 block font-mono font-medium py-1"
+                    >
                       {phone.display}
                     </a>
                   ))}
                 </div>
               </div>
               <div className="flex items-start">
-                <EnvelopeIcon className="w-4 h-4 text-primary-600 mr-2.5 mt-0.5 flex-shrink-0" />
-                <div>
+                <EnvelopeIcon className="w-4 h-4 text-primary-600 mr-2.5 mt-1.5 flex-shrink-0" />
+                <div className="space-y-1">
                   {SITE_CONFIG.emails.map((email) => (
-                    <a key={email.href} href={email.href} className="hover:text-primary-600 block font-medium">
+                    <a key={email.href} href={email.href} className="hover:text-primary-600 block font-medium py-1">
                       {email.display}
                     </a>
                   ))}
                 </div>
               </div>
               <div className="flex items-start">
-                <ClockIcon className="w-4 h-4 text-emerald-600 mr-2.5 mt-0.5 flex-shrink-0" />
+                <ClockIcon className="w-4 h-4 text-emerald-700 mr-2.5 mt-0.5 flex-shrink-0" />
                 <span className="text-emerald-700 font-semibold">24x7 PAN India IT Support</span>
               </div>
             </div>
@@ -198,18 +201,22 @@ const Footer: React.FC = () => {
         <hr className="border-slate-200 my-8" />
 
         {/* Bottom Sub-footer */}
-        <div className="flex flex-col sm:flex-row justify-between items-center text-xs text-slate-500 space-y-4 sm:space-y-0">
+        <div className="flex flex-col sm:flex-row justify-between items-center text-xs text-slate-600 space-y-4 sm:space-y-0">
           <p suppressHydrationWarning>
             &copy; {new Date().getFullYear()} <span className="text-slate-800 font-bold">N4T - NETWORK 4 TECHNOLOGIES</span>. All rights reserved.
           </p>
           <div className="flex space-x-6 text-slate-600 font-medium">
-            <Link to="/privacy-policy" className="hover:text-primary-600 transition">
+            <Link to="/privacy-policy" className="hover:text-primary-600 transition py-1">
               Privacy Policy
             </Link>
-            <Link to="/services/enterprise-amc" className="hover:text-primary-600 transition">
+            <Link to="/services/enterprise-amc" className="hover:text-primary-600 transition py-1">
               SLA &amp; AMC Plans
             </Link>
-            <Link to="/contact" className="hover:text-primary-600 transition">
+            <Link
+              to="/contact"
+              onClick={() => trackEvent('get_quote_click', { location: 'footer' })}
+              className="hover:text-primary-600 transition py-1"
+            >
               Request Quote
             </Link>
           </div>

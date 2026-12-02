@@ -333,14 +333,16 @@ interface BrandPillProps {
 
 export const BrandPill: React.FC<BrandPillProps> = ({ brand, className = "", onClick }) => {
   return (
-    <div 
+    <button
+      type="button"
       onClick={onClick}
       className={`inline-flex items-center justify-center px-3 py-1.5 h-8 rounded-lg bg-white border border-slate-200/90 shadow-2xs hover:border-blue-400 hover:shadow-md hover:scale-105 transition-all duration-200 select-none group cursor-pointer ${className}`}
       title={`Authorized Channel Partner: ${brand}`}
+      aria-label={`Inquire about ${brand}`}
     >
       <div className="flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
         {getBrandFullLogo(brand, "h-4.5 w-auto max-h-[19px] object-contain")}
       </div>
-    </div>
+    </button>
   );
 };

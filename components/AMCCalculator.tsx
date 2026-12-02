@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useRouter } from '../router';
+import { trackEvent } from '../utils/analytics';
 import {
   ServerIcon,
   DesktopIcon,
@@ -84,15 +85,16 @@ const AMCCalculator: React.FC = () => {
               {/* Slider 1: PCs / Laptops */}
               <div className="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-sm">
                 <div className="flex justify-between items-center mb-3">
-                  <span className="flex items-center text-sm font-bold text-slate-800">
+                  <label htmlFor="amc-pcs-range" className="flex items-center text-sm font-bold text-slate-800 cursor-pointer">
                     <DesktopIcon className="w-4 h-4 mr-2 text-primary-600" />
                     Desktops & Laptops Count
-                  </span>
+                  </label>
                   <span className="text-lg font-black text-primary-600 font-mono">
                     {pcs} Units
                   </span>
                 </div>
                 <input
+                  id="amc-pcs-range"
                   type="range"
                   min="2"
                   max="100"
@@ -100,7 +102,7 @@ const AMCCalculator: React.FC = () => {
                   onChange={(e) => setPcs(parseInt(e.target.value))}
                   className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-primary-600"
                 />
-                <div className="flex justify-between text-[11px] text-slate-400 mt-2 font-mono">
+                <div className="flex justify-between text-[11px] text-slate-600 mt-2 font-mono">
                   <span>2 PCs</span>
                   <span>50 PCs</span>
                   <span>100+ PCs</span>
@@ -110,15 +112,16 @@ const AMCCalculator: React.FC = () => {
               {/* Slider 2: CCTV Cameras */}
               <div className="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-sm">
                 <div className="flex justify-between items-center mb-3">
-                  <span className="flex items-center text-sm font-bold text-slate-800">
-                    <CctvIcon className="w-4 h-4 mr-2 text-emerald-600" />
+                  <label htmlFor="amc-cctv-range" className="flex items-center text-sm font-bold text-slate-800 cursor-pointer">
+                    <CctvIcon className="w-4 h-4 mr-2 text-emerald-700" />
                     CCTV Surveillance Cameras
-                  </span>
-                  <span className="text-lg font-black text-emerald-600 font-mono">
+                  </label>
+                  <span className="text-lg font-black text-emerald-700 font-mono">
                     {cctvs} Cameras
                   </span>
                 </div>
                 <input
+                  id="amc-cctv-range"
                   type="range"
                   min="0"
                   max="64"
@@ -126,7 +129,7 @@ const AMCCalculator: React.FC = () => {
                   onChange={(e) => setCctvs(parseInt(e.target.value))}
                   className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600"
                 />
-                <div className="flex justify-between text-[11px] text-slate-400 mt-2 font-mono">
+                <div className="flex justify-between text-[11px] text-slate-600 mt-2 font-mono">
                   <span>0 Cameras</span>
                   <span>32 Cameras</span>
                   <span>64 Cameras</span>
@@ -136,15 +139,16 @@ const AMCCalculator: React.FC = () => {
               {/* Slider 3: Servers / Racks */}
               <div className="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-sm">
                 <div className="flex justify-between items-center mb-3">
-                  <span className="flex items-center text-sm font-bold text-slate-800">
+                  <label htmlFor="amc-servers-range" className="flex items-center text-sm font-bold text-slate-800 cursor-pointer">
                     <ServerIcon className="w-4 h-4 mr-2 text-indigo-600" />
                     Server & Network Racks
-                  </span>
+                  </label>
                   <span className="text-lg font-black text-indigo-600 font-mono">
                     {servers} Racks
                   </span>
                 </div>
                 <input
+                  id="amc-servers-range"
                   type="range"
                   min="0"
                   max="10"
@@ -152,7 +156,7 @@ const AMCCalculator: React.FC = () => {
                   onChange={(e) => setServers(parseInt(e.target.value))}
                   className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600"
                 />
-                <div className="flex justify-between text-[11px] text-slate-400 mt-2 font-mono">
+                <div className="flex justify-between text-[11px] text-slate-600 mt-2 font-mono">
                   <span>0 Servers</span>
                   <span>5 Racks</span>
                   <span>10 Racks</span>
@@ -209,7 +213,11 @@ const AMCCalculator: React.FC = () => {
 
                 <div className="mt-8 pt-4 border-t border-white/15">
                   <button
-                    onClick={handleApplyEstimate}
+                    type="button"
+                    onClick={() => {
+                      trackEvent('get_quote_click', { location: 'amc_calculator' });
+                      handleApplyEstimate();
+                    }}
                     className="group w-full py-3.5 px-6 rounded-xl text-sm font-bold text-slate-900 bg-white hover:bg-blue-50 shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center space-x-2"
                   >
                     <span className="text-slate-900 font-extrabold group-hover:text-primary-700 transition-colors">Request Official Quotation</span>

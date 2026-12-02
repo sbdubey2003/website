@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from '../router';
 import { SITE_CONFIG } from '../data/siteConfig';
+import { trackEvent } from '../utils/analytics';
 import {
   MapMarkerIcon,
   PhoneIcon,
@@ -78,6 +79,7 @@ const Contact: React.FC = () => {
       const result = await response.json();
 
       if (response.ok && result.success) {
+        trackEvent('quote_form_submit', { service: formData.service });
         setStatus('success');
         setFeedbackMessage(result.message || 'Quote inquiry dispatched to engineering desk!');
         setFormData({
@@ -316,7 +318,8 @@ const Contact: React.FC = () => {
                         <a
                           key={phone.href}
                           href={phone.href}
-                          className="block text-sm text-slate-700 hover:text-primary-600 font-mono font-medium transition"
+                          onClick={() => trackEvent('tel_click', { location: 'contact_card' })}
+                          className="block text-sm text-slate-700 hover:text-primary-600 font-mono font-medium transition py-0.5"
                         >
                           {phone.display} ({phone.label})
                         </a>
@@ -326,7 +329,7 @@ const Contact: React.FC = () => {
                 </div>
 
                 <div className="flex items-start">
-                  <div className="flex-shrink-0 w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center mr-4">
+                  <div className="flex-shrink-0 w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center mr-4">
                     <EnvelopeIcon className="w-6 h-6" />
                   </div>
                   <div>
@@ -336,7 +339,7 @@ const Contact: React.FC = () => {
                         <a
                           key={email.href}
                           href={email.href}
-                          className="block text-sm text-slate-700 hover:text-emerald-600 font-medium transition"
+                          className="block text-sm text-slate-700 hover:text-emerald-700 font-medium transition py-0.5"
                         >
                           {email.display}
                         </a>
@@ -346,13 +349,13 @@ const Contact: React.FC = () => {
                 </div>
 
                 <div className="flex items-start">
-                  <div className="flex-shrink-0 w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 border border-amber-100 flex items-center justify-center mr-4">
+                  <div className="flex-shrink-0 w-12 h-12 rounded-2xl bg-amber-50 text-amber-700 border border-amber-100 flex items-center justify-center mr-4">
                     <ClockIcon className="w-6 h-6" />
                   </div>
                   <div>
                     <h4 className="text-sm font-bold text-slate-800">Operation Hours</h4>
                     <p className="text-sm text-slate-600 mt-0.5">{SITE_CONFIG.openingHoursDisplay}</p>
-                    <span className="text-[11px] text-emerald-600 font-semibold block mt-0.5">
+                    <span className="text-[11px] text-emerald-700 font-semibold block mt-0.5">
                       ● Active Emergency Response Available
                     </span>
                   </div>
@@ -363,7 +366,7 @@ const Contact: React.FC = () => {
             {/* Direct WhatsApp Quick Chat Banner (Light Mode) */}
             <div className="rounded-3xl p-6 bg-emerald-50 border border-emerald-200/80 shadow-md flex items-center justify-between">
               <div className="flex items-center space-x-4">
-                <div className="p-3 rounded-2xl bg-emerald-600 text-white shadow-md">
+                <div className="p-3 rounded-2xl bg-emerald-700 text-white shadow-md">
                   <WhatsAppIcon className="w-7 h-7" />
                 </div>
                 <div>
@@ -375,7 +378,8 @@ const Contact: React.FC = () => {
                 href="https://wa.me/message/PTHIABDDRPO4E1" 
                 target="_blank" 
                 rel="noopener noreferrer"
-                className="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow transition"
+                onClick={() => trackEvent('whatsapp_click', { location: 'contact_banner' })}
+                className="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 shadow transition"
               >
                 Chat Now
               </a>

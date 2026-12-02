@@ -7,6 +7,7 @@ const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, '..');
 const distDir = path.join(rootDir, 'dist');
 const distSsrDir = path.join(rootDir, 'dist-ssr');
+const publicDir = path.join(rootDir, 'public');
 
 function escapeHtml(value) {
   return String(value)
@@ -16,7 +17,54 @@ function escapeHtml(value) {
     .replace(/"/g, '&quot;');
 }
 
-function buildSeoHead(meta) {
+function loadEnvValue(key) {
+  if (process.env[key]) return process.env[key].trim();
+  for (const envFile of ['.env.local', '.env.production', '.env']) {
+    const filePath = path.join(rootDir, envFile);
+    if (!fs.existsSync(filePath)) continue;
+    const lines = fs.readFileSync(filePath, 'utf-8').split(/\r?\n/);
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith('#')) continue;
+      const idx = trimmed.indexOf('=');
+      if (idx === -1) continue;
+      const k = trimmed.slice(0, idx).trim();
+      if (k === key) {
+        return trimmed.slice(idx + 1).trim().replace(/^["']|["']$/g, '');
+      }
+    }
+  }
+  return '';
+}
+
+function findMainFontPreloads() {
+  const assetsDir = path.join(distDir, 'assets');
+  if (!fs.existsSync(assetsDir)) return '';
+  const files = fs.readdirSync(assetsDir);
+  const targets = files.filter(
+    (f) =>
+      f.endsWith('.woff2') &&
+      (f.includes('plus-jakarta-sans-latin-wght-normal') || f.includes('outfit-latin-wght-normal'))
+  );
+  return targets
+    .map(
+      (file) =>
+        `<link rel="preload" as="font" type="font/woff2" href="/assets/${escapeHtml(file)}" crossorigin="anonymous" />`
+    )
+    .join('\n    ');
+}
+
+function inlineCompiledCss(html) {
+  const cssLinkMatch = html.match(/<link\s+rel="stylesheet"[^>]*href="(\/assets\/[^"]+\.css)"[^>]*>/i);
+  if (!cssLinkMatch) return html;
+  const relPath = cssLinkMatch[1].replace(/^\/+/, '');
+  const cssPath = path.join(distDir, relPath);
+  if (!fs.existsSync(cssPath)) return html;
+  const cssContent = fs.readFileSync(cssPath, 'utf-8');
+  return html.replace(cssLinkMatch[0], `<style data-inlined-css="true">${cssContent}</style>`);
+}
+
+function buildSeoHead(meta, gscVerification, fontPreloads) {
   const jsonLdTags = meta.jsonLd
     .map(
       (schema) =>
@@ -24,15 +72,60 @@ function buildSeoHead(meta) {
     )
     .join('\n');
 
-  return [
+  const lines = [
     `<title>${escapeHtml(meta.title)}</title>`,
     `    <meta name="description" content="${escapeHtml(meta.description)}" />`,
     `    <meta name="robots" content="${escapeHtml(meta.robots)}" />`,
     `    <link rel="canonical" href="${escapeHtml(meta.canonical)}" />`,
-    jsonLdTags,
-  ]
-    .filter(Boolean)
+    `    <meta property="og:type" content="${escapeHtml(meta.ogType)}" />`,
+    `    <meta property="og:site_name" content="N4T - Network 4 Technologies" />`,
+    `    <meta property="og:locale" content="en_IN" />`,
+    `    <meta property="og:title" content="${escapeHtml(meta.title)}" />`,
+    `    <meta property="og:description" content="${escapeHtml(meta.description)}" />`,
+    `    <meta property="og:url" content="${escapeHtml(meta.canonical)}" />`,
+    `    <meta property="og:image" content="${escapeHtml(meta.ogImage)}" />`,
+    `    <meta property="og:image:width" content="1200" />`,
+    `    <meta property="og:image:height" content="630" />`,
+    `    <meta name="twitter:card" content="summary_large_image" />`,
+    `    <meta name="twitter:title" content="${escapeHtml(meta.title)}" />`,
+    `    <meta name="twitter:description" content="${escapeHtml(meta.description)}" />`,
+    `    <meta name="twitter:image" content="${escapeHtml(meta.ogImage)}" />`,
+  ];
+
+  if (gscVerification) {
+    lines.push(`    <meta name="google-site-verification" content="${escapeHtml(gscVerification)}" />`);
+  }
+  if (fontPreloads) {
+    lines.push(`    ${fontPreloads}`);
+  }
+  if (jsonLdTags) {
+    lines.push(jsonLdTags);
+  }
+
+  return lines.join('\n');
+}
+
+function writeSitemap(indexableRoutes) {
+  const lastmod = new Date().toISOString().split('T')[0];
+  const urlEntries = indexableRoutes
+    .map(
+      (r) => `  <url>
+    <loc>${escapeHtml(r.canonical)}</loc>
+    <lastmod>${lastmod}</lastmod>
+    <changefreq>${r.changefreq || 'monthly'}</changefreq>
+    <priority>${r.priority || '0.5'}</priority>
+  </url>`
+    )
     .join('\n');
+
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urlEntries}
+</urlset>
+`;
+
+  fs.writeFileSync(path.join(distDir, 'sitemap.xml'), xml, 'utf-8');
+  fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), xml, 'utf-8');
 }
 
 async function main() {
@@ -41,9 +134,11 @@ async function main() {
     throw new Error(`Missing client build template at ${templatePath}`);
   }
 
-  const templateHtml = fs.readFileSync(templatePath, 'utf-8');
+  let templateHtml = fs.readFileSync(templatePath, 'utf-8');
+  templateHtml = inlineCompiledCss(templateHtml);
+
   const ssrEntryUrl = pathToFileURL(path.join(distSsrDir, 'entry-server.js')).href;
-  const { render, PRERENDER_ROUTES } = await import(ssrEntryUrl);
+  const { render, PRERENDER_ROUTES, INDEXABLE_ROUTES } = await import(ssrEntryUrl);
 
   const metaMarkerRegex = /<!--\s*SEO_META_START\s*-->[\s\S]*?<!--\s*SEO_META_END\s*-->/;
   if (!metaMarkerRegex.test(templateHtml)) {
@@ -53,11 +148,13 @@ async function main() {
     throw new Error('index.html template is missing <!-- SSR_APP_HTML --> marker');
   }
 
+  const gscVerification = loadEnvValue('VITE_GSC_VERIFICATION');
+  const fontPreloads = findMainFontPreloads();
   const generated = [];
 
   for (const route of PRERENDER_ROUTES) {
     const { appHtml, meta } = render(route.path);
-    const seoHead = buildSeoHead(meta);
+    const seoHead = buildSeoHead(meta, gscVerification, fontPreloads);
 
     let pageHtml = templateHtml.replace(metaMarkerRegex, seoHead);
     pageHtml = pageHtml.replace('<!-- SSR_APP_HTML -->', appHtml);
@@ -81,9 +178,10 @@ async function main() {
     });
   }
 
+  writeSitemap(INDEXABLE_ROUTES);
   fs.rmSync(distSsrDir, { recursive: true, force: true });
 
-  console.log('\nPrerendered routes:');
+  console.log('\nPrerendered routes & generated sitemap.xml:');
   console.table(generated);
 }
 

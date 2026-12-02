@@ -109,10 +109,12 @@ const WhyChooseUs: React.FC = () => {
 
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
             {brandPartners.map((brand, bIndex) => (
-              <div 
-                key={bIndex} 
+              <button
+                type="button"
+                key={bIndex}
                 className="h-16 px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-center hover:bg-white hover:border-blue-400 hover:shadow-md hover:scale-105 transition-all duration-200 group cursor-pointer"
                 title={`Authorized Partner: ${brand}`}
+                aria-label={`Request quote for ${brand}`}
                 onClick={() => {
                   const contact = document.getElementById('contact');
                   if (contact) {
@@ -125,7 +127,7 @@ const WhyChooseUs: React.FC = () => {
                 <div className="flex items-center justify-center transition-transform duration-200 group-hover:scale-110">
                   {getBrandIcon(brand, "h-7 w-auto max-h-7 object-contain")}
                 </div>
-              </div>
+              </button>
             ))}
           </div>
         </div>

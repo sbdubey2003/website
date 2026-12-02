@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /ifsec2026
+
+Sitemap: https://www.n4t.in/sitemap.xml

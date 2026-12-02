@@ -24,13 +24,13 @@ const AboutPage: React.FC = () => {
             {SITE_CONFIG.brandName} delivers commercial IT hardware procurement, structured CAT6 and optical fiber networking, IP CCTV surveillance, chip-level repair, and SLA-driven Annual Maintenance Contracts (AMC) across {SITE_CONFIG.serviceAreas.join(', ')}.
           </p>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
             <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
               <h2 className="text-xl font-bold text-slate-900 mb-3 font-display">What We Do</h2>
               <ul className="space-y-2.5 text-sm text-slate-600">
                 {SERVICE_OFFERINGS.map((service) => (
                   <li key={service.slug} className="flex items-start">
-                    <CheckCircleIcon className="w-4 h-4 text-emerald-600 mr-2 mt-0.5 flex-shrink-0" />
+                    <CheckCircleIcon className="w-4 h-4 text-emerald-700 mr-2 mt-0.5 flex-shrink-0" />
                     <Link to={service.path} className="hover:text-primary-600 font-medium">
                       {service.name}
                     </Link>
@@ -67,11 +67,40 @@ const AboutPage: React.FC = () => {
                   </dd>
                 </div>
               </dl>
-              {/* TODO: Expand About page with verified founding year, company registration/GST, team certifications, client logos, and case studies once confirmed */}
             </div>
           </div>
 
-          <div className="mt-8 flex flex-wrap gap-4">
+          {/* Trust & Verification Section (Real OEM Info + Explicit TODOs for missing business proofs) */}
+          <div className="bg-white border border-slate-200 rounded-3xl p-7 shadow-sm mb-8">
+            <h2 className="text-2xl font-bold text-slate-900 mb-3 font-display">
+              Trust, Partnerships &amp; Operational Standards
+            </h2>
+            <p className="text-sm text-slate-600 leading-relaxed mb-5">
+              N4T supplies 100% genuine OEM-serialized hardware backed by official GST invoices and manufacturer warranty support across computing, networking, cybersecurity, and IP surveillance ecosystems.
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <div className="font-bold text-slate-900 mb-1">Years in Business</div>
+                <p className="text-slate-600">
+                  TODO: Confirm exact N4T company founding year and years of operation.
+                </p>
+              </div>
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <div className="font-bold text-slate-900 mb-1">Client Logos &amp; Testimonials</div>
+                <p className="text-slate-600">
+                  TODO: Add verified client logos, company names, and approved customer quotes.
+                </p>
+              </div>
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <div className="font-bold text-slate-900 mb-1">Case Studies &amp; Certifications</div>
+                <p className="text-slate-600">
+                  TODO: Add published case study metrics and ISO / OEM partner certificate numbers.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-4">
             <Link
               to="/services"
               className="inline-flex items-center px-6 py-3 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-primary-600 to-secondary-600 shadow-md"

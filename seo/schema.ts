@@ -1,5 +1,6 @@
 import { SITE_CONFIG } from '../data/siteConfig';
-import { ServiceOffering } from '../data/servicesData';
+import { ServiceFAQ, ServiceOffering } from '../data/servicesData';
+import { BlogPost } from '../data/blogData';
 
 export interface BreadcrumbItem {
   name: string;
@@ -39,11 +40,12 @@ export function buildLocalBusinessSchema(): Record<string, unknown> {
     description:
       'Enterprise IT hardware sales, structured LAN & fiber networking, IP CCTV surveillance, on-demand IT support, and Annual Maintenance Contracts (AMC) in Faridabad, Delhi NCR, and Pan-India.',
     url: SITE_CONFIG.siteUrl,
-    image: `${SITE_CONFIG.siteUrl}/logo.jpeg`,
+    image: `${SITE_CONFIG.siteUrl}/og-image.png`,
     telephone: SITE_CONFIG.phones.map((p) => p.schemaValue),
     email: SITE_CONFIG.emails[0].display,
     address: {
       '@type': 'PostalAddress',
+      // TODO: Add streetAddress and GeoCoordinates once exact office street address is confirmed
       addressLocality: SITE_CONFIG.address.locality,
       addressRegion: SITE_CONFIG.address.region,
       postalCode: SITE_CONFIG.address.postalCode,
@@ -53,7 +55,22 @@ export function buildLocalBusinessSchema(): Record<string, unknown> {
       '@type': area === 'India' ? 'Country' : 'City',
       name: area,
     })),
-    openingHours: SITE_CONFIG.openingHoursSchema,
+    openingHoursSpecification: [
+      {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: [
+          'Monday',
+          'Tuesday',
+          'Wednesday',
+          'Thursday',
+          'Friday',
+          'Saturday',
+          'Sunday',
+        ],
+        opens: '00:00',
+        closes: '23:59',
+      },
+    ],
     sameAs: getSocialSameAs(),
   };
 }
@@ -101,5 +118,46 @@ export function buildServiceSchema(service: ServiceOffering): Record<string, unk
       '@type': area === 'India' ? 'Country' : 'City',
       name: area,
     })),
+  };
+}
+
+export function buildFaqSchema(faqs: ServiceFAQ[]): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: faq.answer,
+      },
+    })),
+  };
+}
+
+export function buildBlogPostingSchema(post: BlogPost): Record<string, unknown> {
+  const url = `${SITE_CONFIG.siteUrl}${post.path}`;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    '@id': `${url}#blogposting`,
+    headline: post.title,
+    description: post.metaDescription,
+    datePublished: post.publishedDate,
+    dateModified: post.publishedDate,
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': url,
+    },
+    image: `${SITE_CONFIG.siteUrl}/og-image.png`,
+    author: {
+      '@type': 'Organization',
+      name: SITE_CONFIG.brandName,
+      url: SITE_CONFIG.siteUrl,
+    },
+    publisher: {
+      '@id': `${SITE_CONFIG.siteUrl}/#organization`,
+    },
   };
 }

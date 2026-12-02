@@ -1,24 +1,26 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo, Suspense } from 'react';
 import Header from './components/Header';
 import Footer from './components/Footer';
-import AIChatBot from './components/AIChatBot';
+import DeferredAIChatBot from './components/DeferredAIChatBot';
 import { RouterProvider, useRouter } from './router';
-import { getServiceBySlug } from './data/servicesData';
 import { resolveRouteMeta } from './seo/routes';
-import HomePage from './pages/HomePage';
-import AboutPage from './pages/AboutPage';
-import ServicesIndexPage from './pages/ServicesIndexPage';
-import ServiceDetailPage from './pages/ServiceDetailPage';
-import ContactPage from './pages/ContactPage';
-import BlogPage from './pages/BlogPage';
-import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
-import NotFoundPage from './pages/NotFoundPage';
+import { matchRouteDescriptor, ResolvedRouteComponent } from './routeLoader';
 
-function upsertMetaTag(name: string, content: string): void {
-  let el = document.head.querySelector(`meta[name="${name}"]`) as HTMLMetaElement | null;
+const LazyHomePage = React.lazy(() => import('./pages/HomePage'));
+const LazyAboutPage = React.lazy(() => import('./pages/AboutPage'));
+const LazyServicesIndexPage = React.lazy(() => import('./pages/ServicesIndexPage'));
+const LazyServiceDetailPage = React.lazy(() => import('./pages/ServiceDetailPage'));
+const LazyContactPage = React.lazy(() => import('./pages/ContactPage'));
+const LazyBlogPage = React.lazy(() => import('./pages/BlogPage'));
+const LazyBlogPostPage = React.lazy(() => import('./pages/BlogPostPage'));
+const LazyPrivacyPolicyPage = React.lazy(() => import('./pages/PrivacyPolicyPage'));
+const LazyNotFoundPage = React.lazy(() => import('./pages/NotFoundPage'));
+
+function upsertMeta(attr: 'name' | 'property', key: string, content: string): void {
+  let el = document.head.querySelector(`meta[${attr}="${key}"]`) as HTMLMetaElement | null;
   if (!el) {
     el = document.createElement('meta');
-    el.setAttribute('name', name);
+    el.setAttribute(attr, key);
     document.head.appendChild(el);
   }
   el.setAttribute('content', content);
@@ -34,14 +36,28 @@ function upsertCanonical(href: string): void {
   el.setAttribute('href', href);
 }
 
-const PageRenderer: React.FC = () => {
+interface PageRendererProps {
+  initialPath: string;
+  initialPage?: ResolvedRouteComponent;
+  syncPage?: (path: string) => React.ReactNode;
+}
+
+const PageRenderer: React.FC<PageRendererProps> = ({ initialPath, initialPage, syncPage }) => {
   const { pathname } = useRouter();
-  const routeMeta = resolveRouteMeta(pathname);
+  const routeMeta = useMemo(() => resolveRouteMeta(pathname), [pathname]);
 
   useEffect(() => {
     document.title = routeMeta.title;
-    upsertMetaTag('description', routeMeta.description);
-    upsertMetaTag('robots', routeMeta.robots);
+    upsertMeta('name', 'description', routeMeta.description);
+    upsertMeta('name', 'robots', routeMeta.robots);
+    upsertMeta('property', 'og:type', routeMeta.ogType);
+    upsertMeta('property', 'og:title', routeMeta.title);
+    upsertMeta('property', 'og:description', routeMeta.description);
+    upsertMeta('property', 'og:url', routeMeta.canonical);
+    upsertMeta('property', 'og:image', routeMeta.ogImage);
+    upsertMeta('name', 'twitter:title', routeMeta.title);
+    upsertMeta('name', 'twitter:description', routeMeta.description);
+    upsertMeta('name', 'twitter:image', routeMeta.ogImage);
     upsertCanonical(routeMeta.canonical);
 
     const existingScripts = document.head.querySelectorAll('script[data-n4t-jsonld="true"]');
@@ -55,49 +71,68 @@ const PageRenderer: React.FC = () => {
     });
   }, [routeMeta]);
 
-  if (pathname === '/') {
-    return <HomePage />;
+  if (syncPage) {
+    return <>{syncPage(pathname)}</>;
   }
-  if (pathname === '/about') {
-    return <AboutPage />;
+
+  const initialKey = matchRouteDescriptor(initialPath).key;
+  const currentMatch = matchRouteDescriptor(pathname);
+
+  if (initialPage && currentMatch.key === initialKey) {
+    const InitialComp = initialPage;
+    return <InitialComp />;
   }
-  if (pathname === '/services') {
-    return <ServicesIndexPage />;
+
+  let element: React.ReactNode;
+  if (currentMatch.key === 'home') {
+    element = <LazyHomePage />;
+  } else if (currentMatch.key === 'about') {
+    element = <LazyAboutPage />;
+  } else if (currentMatch.key === 'services') {
+    element = <LazyServicesIndexPage />;
+  } else if (currentMatch.service) {
+    element = <LazyServiceDetailPage service={currentMatch.service} />;
+  } else if (currentMatch.key === 'contact') {
+    element = <LazyContactPage />;
+  } else if (currentMatch.key === 'blog') {
+    element = <LazyBlogPage />;
+  } else if (currentMatch.blogPost) {
+    element = <LazyBlogPostPage post={currentMatch.blogPost} />;
+  } else if (currentMatch.key === 'privacy') {
+    element = <LazyPrivacyPolicyPage />;
+  } else {
+    element = <LazyNotFoundPage />;
   }
-  if (pathname.startsWith('/services/')) {
-    const slug = pathname.replace('/services/', '');
-    const service = getServiceBySlug(slug);
-    if (service) {
-      return <ServiceDetailPage service={service} />;
-    }
-    return <NotFoundPage />;
-  }
-  if (pathname === '/contact') {
-    return <ContactPage />;
-  }
-  if (pathname === '/blog') {
-    return <BlogPage />;
-  }
-  if (pathname === '/privacy-policy') {
-    return <PrivacyPolicyPage />;
-  }
-  return <NotFoundPage />;
+
+  return (
+    <Suspense
+      fallback={
+        <div className="pt-36 pb-24 container mx-auto px-4 text-center text-sm text-slate-600">
+          Loading page...
+        </div>
+      }
+    >
+      {element}
+    </Suspense>
+  );
 };
 
 interface AppProps {
   initialPath?: string;
+  initialPage?: ResolvedRouteComponent;
+  syncPage?: (path: string) => React.ReactNode;
 }
 
-const App: React.FC<AppProps> = ({ initialPath = '/' }) => {
+const App: React.FC<AppProps> = ({ initialPath = '/', initialPage, syncPage }) => {
   return (
     <RouterProvider initialPath={initialPath}>
       <div className="flex flex-col min-h-screen bg-slate-50 text-slate-900 antialiased selection:bg-primary-600 selection:text-white">
         <Header />
         <main className="flex-grow">
-          <PageRenderer />
+          <PageRenderer initialPath={initialPath} initialPage={initialPage} syncPage={syncPage} />
         </main>
         <Footer />
-        <AIChatBot />
+        <DeferredAIChatBot />
       </div>
     </RouterProvider>
   );

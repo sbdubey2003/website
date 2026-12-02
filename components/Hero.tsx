@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from '../router';
+import { trackEvent } from '../utils/analytics';
 import {
   BoltIcon,
   RupeeIcon,
@@ -52,6 +53,7 @@ const Hero: React.FC = () => {
             <div className="flex flex-wrap items-center gap-4 mb-10">
               <Link
                 to="/contact"
+                onClick={() => trackEvent('get_quote_click', { location: 'hero_primary' })}
                 className="inline-flex items-center justify-center px-8 py-4 rounded-xl text-base font-bold text-white bg-gradient-to-r from-primary-600 to-secondary-600 hover:from-primary-700 hover:to-secondary-700 shadow-xl shadow-blue-500/25 transform hover:-translate-y-0.5 transition duration-300 group"
               >
                 <span>Request Free IT Assessment</span>
@@ -91,8 +93,8 @@ const Hero: React.FC = () => {
                 <div className="text-xs text-slate-500 font-semibold mt-0.5">Emergency SLA</div>
               </div>
               <div>
-                <div className="text-2xl sm:text-3xl font-extrabold text-emerald-600 font-display">24x7</div>
-                <div className="text-xs text-slate-500 font-semibold mt-0.5">Dedicated Support</div>
+                <div className="text-2xl sm:text-3xl font-extrabold text-emerald-700 font-display">24x7</div>
+                <div className="text-xs text-slate-600 font-semibold mt-0.5">Dedicated Support</div>
               </div>
             </div>
           </div>
