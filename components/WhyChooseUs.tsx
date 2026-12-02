@@ -147,7 +147,7 @@ const WhyChooseUs: React.FC = () => {
                 onClick={() => handleBrandQuote(brand)}
               >
                 <div className="flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
-                  {getBrandIcon(brand, 'h-7 w-auto max-h-7 object-contain')}
+                  {getBrandIcon(brand)}
                 </div>
               </button>
             ))}

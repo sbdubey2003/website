@@ -15,6 +15,7 @@ import {
   HikvisionLogo,
   DLinkLogo,
   SchneiderAPCLogo,
+  APCLogo,
   FortinetLogo,
   IntelLogo,
   MicrosoftLogo,
@@ -44,24 +45,24 @@ const ChannelPartners: React.FC = () => {
   const { navigate } = useRouter();
 
   const marqueePartners = [
-    { name: 'Dell Technologies', logo: <DellLogo className="w-7 h-7" isWordmark={false} /> },
-    { name: 'HP Inc. & HPE', logo: <HPLogo className="w-7 h-7" /> },
-    { name: 'Lenovo', logo: <LenovoLogo className="w-20 h-7" /> },
-    { name: 'Cisco Systems', logo: <CiscoLogo className="w-20 h-8" /> },
-    { name: 'CP PLUS', logo: <CPPlusLogo className="w-20 h-7" /> },
-    { name: 'Hikvision', logo: <HikvisionLogo className="w-24 h-7" /> },
-    { name: 'D-Link Networks', logo: <DLinkLogo className="w-20 h-7" /> },
-    { name: 'Schneider / APC', logo: <SchneiderAPCLogo className="w-24 h-7" /> },
-    { name: 'Fortinet', logo: <FortinetLogo className="w-20 h-7" /> },
-    { name: 'Intel', logo: <IntelLogo className="w-16 h-7" /> },
-    { name: 'Microsoft', logo: <MicrosoftLogo className="w-24 h-7" /> },
-    { name: 'Canon', logo: <CanonLogo className="w-16 h-7" /> },
-    { name: 'Epson', logo: <EpsonLogo className="w-16 h-7" /> },
-    { name: 'Sophos', logo: <SophosLogo className="w-20 h-7" /> },
-    { name: 'Ubiquiti UniFi', logo: <UbiquitiLogo className="w-20 h-7" /> },
-    { name: 'Apple', logo: <AppleLogo className="w-7 h-7" /> },
-    { name: 'Asus', logo: <AsusLogo className="w-16 h-7" /> },
-    { name: 'Dahua', logo: <DahuaLogo className="w-20 h-7" /> },
+    { name: 'Dell Technologies', logo: <DellLogo className="h-8 w-8 object-contain" /> },
+    { name: 'HP Inc. & HPE', logo: <HPLogo className="h-8 w-8 object-contain" /> },
+    { name: 'Lenovo', logo: <LenovoLogo className="h-5 w-auto max-w-[100px] object-contain" /> },
+    { name: 'Cisco Systems', logo: <CiscoLogo className="h-7 w-auto max-w-[72px] object-contain" /> },
+    { name: 'CP PLUS', logo: <CPPlusLogo className="h-4.5 w-auto max-w-[106px] object-contain" /> },
+    { name: 'Hikvision', logo: <HikvisionLogo className="h-4 w-auto max-w-[112px] object-contain" /> },
+    { name: 'D-Link Networks', logo: <DLinkLogo className="h-5 w-auto max-w-[98px] object-contain" /> },
+    { name: 'Schneider / APC', logo: <APCLogo className="h-7 w-auto max-w-[82px] object-contain" /> },
+    { name: 'Fortinet', logo: <FortinetLogo className="h-4 w-auto max-w-[112px] object-contain" /> },
+    { name: 'Intel', logo: <IntelLogo className="h-6 w-auto max-w-[72px] object-contain" /> },
+    { name: 'Microsoft', logo: <MicrosoftLogo className="h-5 w-auto max-w-[104px] object-contain" /> },
+    { name: 'Canon', logo: <CanonLogo className="h-5 w-auto max-w-[88px] object-contain" /> },
+    { name: 'Epson', logo: <EpsonLogo className="h-5 w-auto max-w-[86px] object-contain" /> },
+    { name: 'Sophos', logo: <SophosLogo className="h-4.5 w-auto max-w-[104px] object-contain" /> },
+    { name: 'Ubiquiti UniFi', logo: <UbiquitiLogo className="h-7 w-auto object-contain" /> },
+    { name: 'Apple', logo: <AppleLogo className="h-7 w-auto object-contain" /> },
+    { name: 'Asus', logo: <AsusLogo className="h-4.5 w-auto max-w-[88px] object-contain" /> },
+    { name: 'Dahua', logo: <DahuaLogo className="h-6 w-auto max-w-[98px] object-contain" /> },
   ];
 
   const showcasePartners: PartnerInfo[] = [
@@ -70,7 +71,7 @@ const ChannelPartners: React.FC = () => {
       category: 'computing',
       tier: 'Direct Channel Partner',
       scope: 'OptiPlex Desktops, Latitude Laptops, PowerEdge Servers & OEM Spares',
-      logo: <DellLogo className="w-9 h-9" isWordmark={false} />,
+      logo: <DellLogo className="h-9 w-9 object-contain" />,
       accentColor: 'hover:border-blue-500/80',
     },
     {
@@ -78,7 +79,7 @@ const ChannelPartners: React.FC = () => {
       category: 'computing',
       tier: 'Authorized Partner',
       scope: 'ProDesk PCs, EliteBook Workstations, ProLiant Servers & LaserJet Printers',
-      logo: <HPLogo className="w-9 h-9" />,
+      logo: <HPLogo className="h-9 w-9 object-contain" />,
       accentColor: 'hover:border-cyan-500/80',
     },
     {
@@ -86,7 +87,7 @@ const ChannelPartners: React.FC = () => {
       category: 'computing',
       tier: 'Commercial Channel Network',
       scope: 'ThinkPad Series, ThinkCentre Desktops, ThinkStation CAD Workstations',
-      logo: <LenovoLogo className="w-20 h-7" />,
+      logo: <LenovoLogo className="h-6 w-auto max-w-[116px] object-contain" />,
       accentColor: 'hover:border-red-500/80',
     },
     {
@@ -94,7 +95,7 @@ const ChannelPartners: React.FC = () => {
       category: 'networking',
       tier: 'Premier Solution Integrator',
       scope: 'Catalyst Switches, Meraki Cloud Routers, Webex & Hardware Firewalls',
-      logo: <CiscoLogo className="w-24 h-8" />,
+      logo: <CiscoLogo className="h-8 w-auto max-w-[86px] object-contain" />,
       accentColor: 'hover:border-sky-500/80',
     },
     {
@@ -102,7 +103,7 @@ const ChannelPartners: React.FC = () => {
       category: 'cctv',
       tier: 'Strategic Surveillance Partner',
       scope: '4K IP Cameras, HD Dome/Bullet, 64-Ch NVRs, ANPR & Remote Cloud Video',
-      logo: <CPPlusLogo className="w-24 h-7" />,
+      logo: <CPPlusLogo className="h-5 w-auto max-w-[120px] object-contain" />,
       accentColor: 'hover:border-rose-500/80',
     },
     {
@@ -110,7 +111,7 @@ const ChannelPartners: React.FC = () => {
       category: 'cctv',
       tier: 'Authorized CCTV System Integrator',
       scope: 'AcuSense AI Cameras, ColorVu Night Vision, Facial Recognition & Biometrics',
-      logo: <HikvisionLogo className="w-24 h-7" />,
+      logo: <HikvisionLogo className="h-4.5 w-auto max-w-[128px] object-contain" />,
       accentColor: 'hover:border-red-600/80',
     },
     {
@@ -118,7 +119,7 @@ const ChannelPartners: React.FC = () => {
       category: 'networking',
       tier: 'Certified Cabling & Switch Partner',
       scope: 'CAT6 / CAT6A Structured Cabling, Fiber Optic Trunks & Managed PoE Switches',
-      logo: <DLinkLogo className="w-20 h-7" />,
+      logo: <DLinkLogo className="h-6 w-auto max-w-[112px] object-contain" />,
       accentColor: 'hover:border-emerald-500/80',
     },
     {
@@ -126,7 +127,15 @@ const ChannelPartners: React.FC = () => {
       category: 'infrastructure',
       tier: 'Data Center Infrastructure Partner',
       scope: 'Smart-UPS Online, Floor Server Racks, High-Capacity PDUs & Surge Protection',
-      logo: <SchneiderAPCLogo className="w-24 h-7" />,
+      logo: (
+        <div className="flex items-center space-x-2.5">
+          <APCLogo className="h-7 w-auto max-w-[70px] object-contain" />
+          <span className="text-slate-300 font-bold" aria-hidden="true">
+            |
+          </span>
+          <SchneiderAPCLogo className="h-6 w-auto max-w-[84px] object-contain" />
+        </div>
+      ),
       accentColor: 'hover:border-emerald-600/80',
     },
     {
@@ -134,7 +143,7 @@ const ChannelPartners: React.FC = () => {
       category: 'networking',
       tier: 'Security Integrator',
       scope: 'FortiGate UTM Firewalls, Secure SD-WAN, Anti-Ransomware & Zero-Trust',
-      logo: <FortinetLogo className="w-24 h-7" />,
+      logo: <FortinetLogo className="h-4.5 w-auto max-w-[128px] object-contain" />,
       accentColor: 'hover:border-red-500/80',
     },
     {
@@ -142,7 +151,7 @@ const ChannelPartners: React.FC = () => {
       category: 'networking',
       tier: 'Synchronized Security Partner',
       scope: 'XGS Firewalls, Intercept X Endpoint Protection & Managed Threat Response',
-      logo: <SophosLogo className="w-24 h-7" />,
+      logo: <SophosLogo className="h-5 w-auto max-w-[118px] object-contain" />,
       accentColor: 'hover:border-blue-600/80',
     },
     {
@@ -150,7 +159,7 @@ const ChannelPartners: React.FC = () => {
       category: 'networking',
       tier: 'Enterprise Wireless Integrator',
       scope: 'UniFi 6 Pro Access Points, Dream Machine Pro Gateways & Cloud Key',
-      logo: <UbiquitiLogo className="w-20 h-7" />,
+      logo: <UbiquitiLogo className="h-8 w-auto object-contain" />,
       accentColor: 'hover:border-sky-600/80',
     },
     {
@@ -159,12 +168,12 @@ const ChannelPartners: React.FC = () => {
       tier: 'Authorized Printer Partner',
       scope: 'Laser Multifunction Copiers, EcoTank Network Systems & Plotters',
       logo: (
-        <div className="flex items-center space-x-1.5">
-          <CanonLogo className="w-14 h-6" />
+        <div className="flex items-center space-x-2.5">
+          <CanonLogo className="h-5 w-auto max-w-[76px] object-contain" />
           <span className="text-slate-300 font-bold" aria-hidden="true">
             |
           </span>
-          <EpsonLogo className="w-14 h-6" />
+          <EpsonLogo className="h-5 w-auto max-w-[74px] object-contain" />
         </div>
       ),
       accentColor: 'hover:border-indigo-500/80',
