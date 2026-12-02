@@ -13,6 +13,28 @@ export default defineConfig(({ mode }) => {
       plugins: [
         react(),
         {
+          name: 'ifsec-redirect-middleware',
+          configureServer(server) {
+            server.middlewares.use((req: any, res: any, next: any) => {
+              const url = new URL(req.url, 'http://localhost');
+              const normalizedPath = url.pathname.toLowerCase().replace(/\/+$/, '');
+              if (normalizedPath === '/ifsec2026') {
+                const targetUrl = new URL('https://visitor-registration.ifsecindia.com/registration/?ref=websitet');
+                url.searchParams.forEach((val, key) => {
+                  if (!targetUrl.searchParams.has(key)) {
+                    targetUrl.searchParams.set(key, val);
+                  }
+                });
+                res.statusCode = 302;
+                res.setHeader('Location', targetUrl.toString());
+                res.end();
+                return;
+              }
+              next();
+            });
+          }
+        },
+        {
           name: 'resend-api-middleware',
           configureServer(server) {
             server.middlewares.use('/api/send-quote', async (req: any, res: any) => {

@@ -7,6 +7,7 @@ import {
   CheckCircleIcon,
   StarIcon
 } from './Icons';
+import { getBrandIcon } from './BrandLogos';
 
 const WhyChooseUs: React.FC = () => {
   const pillars = [
@@ -38,8 +39,8 @@ const WhyChooseUs: React.FC = () => {
 
   const brandPartners = [
     'Dell Technologies', 'HP Enterprise', 'Lenovo Think', 'Cisco Systems', 
-    'Hikvision', 'CP Plus', 'D-Link Networks', 'Schneider APC', 
-    'Microsoft', 'Intel', 'Western Digital', 'Seagate'
+    'CP Plus', 'Hikvision', 'D-Link Networks', 'Schneider APC', 
+    'Fortinet', 'Microsoft', 'Intel', 'Canon'
   ];
 
   return (
@@ -92,17 +93,32 @@ const WhyChooseUs: React.FC = () => {
         </div>
 
         {/* Brand Ecosystem Ticker (Light Card) */}
-        <div className="rounded-3xl p-8 bg-white border border-slate-200 shadow-md text-center">
-          <div className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-6">
-            Authorized Hardware & Enterprise Solution Partners
+        <div className="rounded-3xl p-8 sm:p-10 bg-white border border-slate-200 shadow-md text-center">
+          <div className="flex items-center justify-center space-x-2 text-xs font-bold uppercase tracking-widest text-primary-600 mb-2">
+            <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span>Enterprise Partner Ecosystem</span>
           </div>
-          <div className="flex flex-wrap justify-center items-center gap-3 sm:gap-6">
+          <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900 mb-3 font-display">
+            Authorized Hardware & Enterprise Solution Partners
+          </h3>
+          <p className="text-xs sm:text-sm text-slate-600 max-w-2xl mx-auto mb-8">
+            We procure directly through certified OEM distribution channels, ensuring 100% authentic serials and active manufacturer warranties.
+          </p>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
             {brandPartners.map((brand, bIndex) => (
               <div 
                 key={bIndex} 
-                className="px-4 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm font-bold text-slate-700 hover:text-primary-600 hover:border-blue-300 transition"
+                className="h-16 px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-center hover:bg-white hover:border-blue-400 hover:shadow-md hover:scale-105 transition-all duration-200 group cursor-pointer"
+                title={`Authorized Partner: ${brand}`}
+                onClick={() => {
+                  const contact = document.getElementById('contact');
+                  if (contact) contact.scrollIntoView({ behavior: 'smooth' });
+                }}
               >
-                {brand}
+                <div className="flex items-center justify-center transition-transform duration-200 group-hover:scale-110">
+                  {getBrandIcon(brand, "h-7 w-auto max-h-7 object-contain")}
+                </div>
               </div>
             ))}
           </div>

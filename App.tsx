@@ -1,6 +1,7 @@
 import React from 'react';
 import Header from './components/Header';
 import Hero from './components/Hero';
+import ChannelPartners from './components/ChannelPartners';
 import Services from './components/Services';
 import AMCCalculator from './components/AMCCalculator';
 import WhyChooseUs from './components/WhyChooseUs';
@@ -15,6 +16,7 @@ const App: React.FC = () => {
       <Header />
       <main className="flex-grow">
         <Hero />
+        <ChannelPartners />
         <Services />
         <AMCCalculator />
         <WhyChooseUs />

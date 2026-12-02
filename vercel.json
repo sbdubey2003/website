@@ -1,0 +1,25 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/ifsec2026",
+      "destination": "https://visitor-registration.ifsecindia.com/registration/?ref=websitet",
+      "statusCode": 302
+    },
+    {
+      "source": "/ifsec2026/",
+      "destination": "https://visitor-registration.ifsecindia.com/registration/?ref=websitet",
+      "statusCode": 302
+    },
+    {
+      "source": "/:path([iI][fF][sS][eE][cC]2026)",
+      "destination": "https://visitor-registration.ifsecindia.com/registration/?ref=websitet",
+      "statusCode": 302
+    },
+    {
+      "source": "/:path([iI][fF][sS][eE][cC]2026)/",
+      "destination": "https://visitor-registration.ifsecindia.com/registration/?ref=websitet",
+      "statusCode": 302
+    }
+  ]
+}

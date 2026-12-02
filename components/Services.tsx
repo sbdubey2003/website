@@ -13,6 +13,8 @@ import {
   CheckCircleIcon,
   ArrowRightIcon
 } from './Icons';
+import { BrandPill } from './BrandLogos';
+
 
 const Services: React.FC = () => {
   const [filter, setFilter] = useState<'all' | 'hardware' | 'networking' | 'cctv' | 'amc'>('all');
@@ -238,11 +240,22 @@ const Services: React.FC = () => {
 
               {/* Bottom: Partner Brands & Action */}
               <div className="pt-4 border-t border-slate-100">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    OEM Brands & Systems
+                  </span>
+                  <span className="text-[10px] font-semibold text-emerald-600 flex items-center">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1"></span>
+                    Genuine Parts
+                  </span>
+                </div>
                 <div className="flex flex-wrap gap-1.5 mb-4">
                   {service.brands.map((brand, bIndex) => (
-                    <span key={bIndex} className="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600">
-                      {brand}
-                    </span>
+                    <BrandPill 
+                      key={bIndex} 
+                      brand={brand} 
+                      onClick={() => handleServiceSelect(`${service.title} (${brand})`)}
+                    />
                   ))}
                 </div>
                 <button

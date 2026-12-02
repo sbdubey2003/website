@@ -6,6 +6,21 @@
     <link rel="icon" type="image/jpeg" href="/logo.jpeg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>N4T - NETWORK 4 TECHNOLOGIES | Comprehensive IT Solutions</title>
+    <script>
+      (function() {
+        var path = window.location.pathname.toLowerCase().replace(/\/+$/, '');
+        if (path === '/ifsec2026') {
+          var target = new URL('https://visitor-registration.ifsecindia.com/registration/?ref=websitet');
+          var params = new URLSearchParams(window.location.search);
+          params.forEach(function(val, key) {
+            if (!target.searchParams.has(key)) {
+              target.searchParams.set(key, val);
+            }
+          });
+          window.location.replace(target.toString());
+        }
+      })();
+    </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

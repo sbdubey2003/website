@@ -1,0 +1,5 @@
+# IFSEC India 2026 Visitor Registration Redirects
+/ifsec2026   https://visitor-registration.ifsecindia.com/registration/?ref=websitet 302
+/ifsec2026/  https://visitor-registration.ifsecindia.com/registration/?ref=websitet 302
+/IFSEC2026   https://visitor-registration.ifsecindia.com/registration/?ref=websitet 302
+/IFSEC2026/  https://visitor-registration.ifsecindia.com/registration/?ref=websitet 302

@@ -189,6 +189,14 @@ const Header: React.FC = () => {
               </div>
 
               <a
+                href="#channel-partners"
+                onClick={(e) => handleNavClick(e, 'channel-partners')}
+                className="px-4 py-2 text-sm font-semibold text-slate-700 hover:text-primary-600 rounded-lg hover:bg-slate-100 transition"
+              >
+                Partners
+              </a>
+
+              <a
                 href="#amc-calculator"
                 onClick={(e) => handleNavClick(e, 'amc-calculator')}
                 className="px-4 py-2 text-sm font-semibold text-slate-700 hover:text-primary-600 rounded-lg hover:bg-slate-100 transition"
@@ -292,6 +300,14 @@ const Header: React.FC = () => {
                     </div>
                   )}
                 </div>
+
+                <a
+                  href="#channel-partners"
+                  onClick={(e) => handleNavClick(e, 'channel-partners')}
+                  className="px-4 py-2.5 text-sm font-bold text-slate-800 rounded-lg hover:bg-slate-100"
+                >
+                  Brand Partners
+                </a>
 
                 <a
                   href="#amc-calculator"
