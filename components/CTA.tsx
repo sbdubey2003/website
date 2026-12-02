@@ -1,4 +1,6 @@
 import React from 'react';
+import { Link } from '../router';
+import { SITE_CONFIG } from '../data/siteConfig';
 import { PhoneIcon, WhatsAppIcon, ArrowRightIcon } from './Icons';
 
 const CTA: React.FC = () => {
@@ -6,7 +8,6 @@ const CTA: React.FC = () => {
     <section className="py-20 bg-slate-50">
       <div className="container mx-auto px-4 sm:px-6">
         <div className="relative rounded-3xl p-8 sm:p-14 bg-gradient-to-r from-blue-700 via-primary-700 to-indigo-800 text-white shadow-2xl overflow-hidden text-center">
-          
           {/* Subtle decorative glowing spots */}
           <div className="absolute top-0 right-0 w-80 h-80 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
           <div className="absolute bottom-0 left-0 w-80 h-80 bg-cyan-400/20 rounded-full blur-3xl pointer-events-none"></div>
@@ -23,29 +24,27 @@ const CTA: React.FC = () => {
             </p>
 
             <div className="flex flex-wrap justify-center items-center gap-4">
-              <a 
-                href="#contact"
-                onClick={(e) => {
-                  e.preventDefault();
-                  document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
-                }}
+              <Link
+                to="/contact"
                 className="group px-8 py-4 rounded-xl text-base font-bold text-slate-900 bg-white hover:bg-blue-50 shadow-xl hover:shadow-2xl transform hover:-translate-y-1 transition duration-300 flex items-center space-x-2.5 cursor-pointer"
               >
-                <span className="text-slate-900 font-extrabold group-hover:text-primary-700 transition-colors">Request Free Site Audit</span>
+                <span className="text-slate-900 font-extrabold group-hover:text-primary-700 transition-colors">
+                  Request Free Site Audit
+                </span>
                 <ArrowRightIcon className="w-5 h-5 text-primary-600 group-hover:text-primary-700 transform group-hover:translate-x-1.5 transition-all duration-300" />
-              </a>
+              </Link>
 
-              <a 
-                href="tel:+917988678921"
+              <a
+                href={SITE_CONFIG.phones[0].href}
                 className="px-7 py-4 rounded-xl text-base font-semibold text-white bg-blue-900/60 hover:bg-blue-900/80 border border-white/20 transition duration-300 flex items-center space-x-2"
               >
                 <PhoneIcon className="w-4 h-4 text-blue-200" />
-                <span>Call: +91 7988678921</span>
+                <span>Call: {SITE_CONFIG.phones[0].display}</span>
               </a>
 
-              <a 
-                href="https://wa.me/message/PTHIABDDRPO4E1" 
-                target="_blank" 
+              <a
+                href={SITE_CONFIG.whatsappUrl}
+                target="_blank"
                 rel="noopener noreferrer"
                 className="px-6 py-4 rounded-xl text-base font-semibold text-white bg-emerald-600 hover:bg-emerald-500 shadow-md transition duration-300 flex items-center space-x-2"
               >
@@ -54,13 +53,12 @@ const CTA: React.FC = () => {
               </a>
             </div>
 
-            <div className="mt-8 text-xs text-blue-200 flex justify-center items-center space-x-6 font-medium">
+            <div className="mt-8 text-xs text-blue-100 flex flex-wrap justify-center items-center gap-6 font-medium">
               <span>✓ No Obligation Quote</span>
               <span>✓ 2-Hour Rapid Response</span>
               <span>✓ 100% Data Confidentiality</span>
             </div>
           </div>
-
         </div>
       </div>
     </section>

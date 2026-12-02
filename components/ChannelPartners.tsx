@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link, useRouter } from '../router';
 import { 
   DellLogo, 
   HPLogo, 
@@ -35,6 +36,7 @@ interface PartnerInfo {
 
 const ChannelPartners: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState<'all' | 'computing' | 'networking' | 'cctv' | 'infrastructure'>('all');
+  const { navigate } = useRouter();
 
   const marqueePartners = [
     { name: 'Dell Technologies', logo: <DellLogo className="w-7 h-7" />, tier: 'Enterprise Partner' },
@@ -167,17 +169,19 @@ const ChannelPartners: React.FC = () => {
     : showcasePartners.filter(p => p.category === activeCategory);
 
   const handleInquire = (brandName: string) => {
+    const prefillMessage = `Inquiry for ${brandName} enterprise hardware / licensing / solutions.`;
     const contactElem = document.getElementById('contact');
     if (contactElem) {
       contactElem.scrollIntoView({ behavior: 'smooth' });
-      const select = document.getElementById('service-select') as HTMLSelectElement;
-      if (select) {
-        select.value = 'IT Hardware Sales';
-      }
-      const messageField = document.getElementById('message-field') as HTMLTextAreaElement;
-      if (messageField) {
-        messageField.value = `Inquiry for ${brandName} enterprise hardware / licensing / solutions.`;
-      }
+      window.dispatchEvent(
+        new CustomEvent('n4t-prefill-quote', {
+          detail: { service: 'Hardware Procurement (PCs/Laptops)', message: prefillMessage },
+        })
+      );
+    } else {
+      navigate(
+        `/contact?service=${encodeURIComponent('Hardware Procurement (PCs/Laptops)')}&message=${encodeURIComponent(prefillMessage)}`
+      );
     }
   };
 
@@ -319,18 +323,13 @@ const ChannelPartners: React.FC = () => {
             </div>
           </div>
           <div className="flex-shrink-0 w-full md:w-auto text-center md:text-right">
-            <a
-              href="#contact"
-              onClick={(e) => {
-                e.preventDefault();
-                const elem = document.getElementById('contact');
-                if (elem) elem.scrollIntoView({ behavior: 'smooth' });
-              }}
+            <Link
+              to="/contact"
               className="inline-flex items-center justify-center px-6 py-3 rounded-xl text-xs sm:text-sm font-bold text-slate-900 bg-white hover:bg-blue-50 hover:text-primary-600 shadow-md transition duration-200"
             >
               <span>Request Partner Price List</span>
               <ArrowRightIcon className="w-4 h-4 ml-2" />
-            </a>
+            </Link>
           </div>
         </div>
 

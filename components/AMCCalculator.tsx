@@ -1,12 +1,11 @@
 import React, { useState } from 'react';
-import { 
-  ServerIcon, 
-  DesktopIcon, 
-  CctvIcon, 
-  RupeeIcon, 
-  CheckCircleIcon, 
-  ShieldIcon,
-  ArrowRightIcon
+import { useRouter } from '../router';
+import {
+  ServerIcon,
+  DesktopIcon,
+  CctvIcon,
+  CheckCircleIcon,
+  ArrowRightIcon,
 } from './Icons';
 
 const AMCCalculator: React.FC = () => {
@@ -14,22 +13,29 @@ const AMCCalculator: React.FC = () => {
   const [cctvs, setCctvs] = useState(8);
   const [servers, setServers] = useState(1);
   const [planType, setPlanType] = useState<'standard' | 'comprehensive'>('comprehensive');
+  const { navigate } = useRouter();
 
   // Calculation formula for Indian enterprise AMC
   const baseRatePerPC = planType === 'comprehensive' ? 3200 : 1600;
   const baseRatePerCCTV = planType === 'comprehensive' ? 1200 : 750;
   const baseRatePerServer = planType === 'comprehensive' ? 8500 : 4500;
 
-  const totalEstimate = (pcs * baseRatePerPC) + (cctvs * baseRatePerCCTV) + (servers * baseRatePerServer);
+  const totalEstimate = pcs * baseRatePerPC + cctvs * baseRatePerCCTV + servers * baseRatePerServer;
 
   const handleApplyEstimate = () => {
+    const prefillMessage = `Hi N4T Team, I generated an AMC estimate for: ${pcs} PCs, ${cctvs} CCTV Cameras, and ${servers} Servers under the ${planType.toUpperCase()} plan (Est: ₹${totalEstimate.toLocaleString('en-IN')}/yr). Please provide official commercial quotation.`;
     const contactElem = document.getElementById('contact');
     if (contactElem) {
       contactElem.scrollIntoView({ behavior: 'smooth' });
-      const msgArea = document.getElementById('message-textarea') as HTMLTextAreaElement;
-      if (msgArea) {
-        msgArea.value = `Hi N4T Team, I generated an AMC estimate for: ${pcs} PCs, ${cctvs} CCTV Cameras, and ${servers} Servers under the ${planType.toUpperCase()} plan (Est: ₹${totalEstimate.toLocaleString('en-IN')}/yr). Please provide official commercial quotation.`;
-      }
+      window.dispatchEvent(
+        new CustomEvent('n4t-prefill-quote', {
+          detail: { service: 'IT AMC Support', message: prefillMessage },
+        })
+      );
+    } else {
+      navigate(
+        `/contact?service=${encodeURIComponent('IT AMC Support')}&message=${encodeURIComponent(prefillMessage)}`
+      );
     }
   };
 

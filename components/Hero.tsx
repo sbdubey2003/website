@@ -1,25 +1,18 @@
 import React, { useState } from 'react';
-import { 
-  BoltIcon, 
-  RupeeIcon, 
-  ShieldIcon, 
-  ServerIcon, 
-  NetworkWiredIcon, 
-  CctvIcon, 
+import { Link } from '../router';
+import {
+  BoltIcon,
+  RupeeIcon,
+  ShieldIcon,
+  ServerIcon,
+  NetworkWiredIcon,
+  CctvIcon,
   CheckCircleIcon,
-  ArrowRightIcon
+  ArrowRightIcon,
 } from './Icons';
 
 const Hero: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'network' | 'surveillance' | 'amc'>('network');
-
-  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, targetId: string) => {
-    e.preventDefault();
-    const elem = document.getElementById(targetId);
-    if (elem) {
-      elem.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
 
   return (
     <section id="home" className="relative pt-28 pb-16 md:pt-36 md:pb-24 bg-gradient-to-b from-white via-blue-50/30 to-slate-50 text-slate-900 overflow-hidden tech-grid-light">
@@ -57,22 +50,20 @@ const Hero: React.FC = () => {
 
             {/* CTA Buttons */}
             <div className="flex flex-wrap items-center gap-4 mb-10">
-              <a
-                href="#contact"
-                onClick={(e) => handleNavClick(e, 'contact')}
+              <Link
+                to="/contact"
                 className="inline-flex items-center justify-center px-8 py-4 rounded-xl text-base font-bold text-white bg-gradient-to-r from-primary-600 to-secondary-600 hover:from-primary-700 hover:to-secondary-700 shadow-xl shadow-blue-500/25 transform hover:-translate-y-0.5 transition duration-300 group"
               >
                 <span>Request Free IT Assessment</span>
                 <ArrowRightIcon className="w-5 h-5 ml-2 transform group-hover:translate-x-1 transition-transform" />
-              </a>
+              </Link>
 
-              <a
-                href="#services"
-                onClick={(e) => handleNavClick(e, 'services')}
+              <Link
+                to="/services"
                 className="inline-flex items-center justify-center px-7 py-4 rounded-xl text-base font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 shadow-sm hover:border-slate-400 hover:text-primary-600 transition duration-300"
               >
                 Explore Solutions
-              </a>
+              </Link>
 
               <button
                 type="button"
@@ -81,7 +72,7 @@ const Hero: React.FC = () => {
               >
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 mr-2.5 animate-ping"></span>
                 <span>Ask N4T AI Bot</span>
-                <span className="ml-2 text-xl">🤖</span>
+                <span className="ml-2 text-xl" aria-hidden="true">🤖</span>
               </button>
             </div>
 
@@ -309,9 +300,9 @@ const Hero: React.FC = () => {
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-2"></span>
                     SLA Response: 14 mins avg
                   </span>
-                  <a href="#contact" onClick={(e) => handleNavClick(e, 'contact')} className="text-primary-600 font-bold hover:underline">
-                    Deploy for your office →
-                  </a>
+                  <Link to="/contact" className="text-primary-600 font-bold hover:underline">
+                    Deploy for your office &rarr;
+                  </Link>
                 </div>
 
               </div>

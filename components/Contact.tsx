@@ -1,25 +1,64 @@
-import React, { useState } from 'react';
-import { 
-  MapMarkerIcon, 
-  PhoneIcon, 
-  EnvelopeIcon, 
-  ClockIcon, 
+import React, { useState, useEffect } from 'react';
+import { useRouter } from '../router';
+import { SITE_CONFIG } from '../data/siteConfig';
+import {
+  MapMarkerIcon,
+  PhoneIcon,
+  EnvelopeIcon,
+  ClockIcon,
   WhatsAppIcon,
   CheckCircleIcon,
-  ArrowRightIcon
+  ArrowRightIcon,
 } from './Icons';
 
+const serviceOptions = [
+  'IT AMC Support',
+  'Hardware Procurement (PCs/Laptops)',
+  'Networking & Structured Cabling',
+  'CCTV & Surveillance Setup',
+  'Emergency IT Support / Repair',
+  'Data Center / Server Rack Setup',
+];
+
 const Contact: React.FC = () => {
+  const { search } = useRouter();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     phone: '',
     service: 'IT AMC Support',
-    message: ''
+    message: '',
   });
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [feedbackMessage, setFeedbackMessage] = useState('');
   const [needsKeyNotice, setNeedsKeyNotice] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(search);
+    const serviceParam = params.get('service');
+    const messageParam = params.get('message');
+    if (serviceParam || messageParam) {
+      setFormData((prev) => ({
+        ...prev,
+        service: serviceParam && serviceOptions.includes(serviceParam) ? serviceParam : prev.service,
+        message: messageParam || prev.message,
+      }));
+    }
+  }, [search]);
+
+  useEffect(() => {
+    const handlePrefill = (event: Event) => {
+      const custom = event as CustomEvent<{ service?: string; message?: string }>;
+      const detail = custom.detail || {};
+      setFormData((prev) => ({
+        ...prev,
+        service: detail.service && serviceOptions.includes(detail.service) ? detail.service : prev.service,
+        message: detail.message || prev.message,
+      }));
+    };
+    window.addEventListener('n4t-prefill-quote', handlePrefill);
+    return () => window.removeEventListener('n4t-prefill-quote', handlePrefill);
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -31,9 +70,9 @@ const Contact: React.FC = () => {
       const response = await fetch('/api/send-quote', {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
         },
-        body: JSON.stringify(formData)
+        body: JSON.stringify(formData),
       });
 
       const result = await response.json();
@@ -46,7 +85,7 @@ const Contact: React.FC = () => {
           email: '',
           phone: '',
           service: 'IT AMC Support',
-          message: ''
+          message: '',
         });
       } else {
         setStatus('error');
@@ -60,15 +99,6 @@ const Contact: React.FC = () => {
       setFeedbackMessage(err.message || 'Unable to connect to the email server. Please check your network.');
     }
   };
-
-  const serviceOptions = [
-    'IT AMC Support',
-    'Hardware Procurement (PCs/Laptops)',
-    'Networking & Structured Cabling',
-    'CCTV & Surveillance Setup',
-    'Emergency IT Support / Repair',
-    'Data Center / Server Rack Setup'
-  ];
 
   return (
     <section id="contact" className="py-24 md:py-32 bg-slate-50 text-slate-900 relative">
@@ -147,55 +177,58 @@ const Contact: React.FC = () => {
             <form onSubmit={handleSubmit} className="space-y-5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                  <label htmlFor="name-input" className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
                     Your Full Name *
                   </label>
-                  <input 
-                    type="text" 
+                  <input
+                    id="name-input"
+                    type="text"
                     value={formData.name}
-                    onChange={(e) => setFormData({...formData, name: e.target.value})}
-                    placeholder="e.g. Rahul Sharma" 
-                    className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-primary-600 focus:ring-1 focus:ring-primary-600 transition text-sm" 
-                    required 
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    placeholder="e.g. Rahul Sharma"
+                    className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-primary-600 focus:ring-1 focus:ring-primary-600 transition text-sm"
+                    required
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                  <label htmlFor="email-input" className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
                     Company / Work Email *
                   </label>
-                  <input 
-                    type="email" 
+                  <input
+                    id="email-input"
+                    type="email"
                     value={formData.email}
-                    onChange={(e) => setFormData({...formData, email: e.target.value})}
-                    placeholder="name@company.com" 
-                    className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-primary-600 focus:ring-1 focus:ring-primary-600 transition text-sm" 
-                    required 
+                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    placeholder="name@company.com"
+                    className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-primary-600 focus:ring-1 focus:ring-primary-600 transition text-sm"
+                    required
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                  <label htmlFor="phone-input" className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
                     Contact Phone Number *
                   </label>
-                  <input 
-                    type="tel" 
+                  <input
+                    id="phone-input"
+                    type="tel"
                     value={formData.phone}
-                    onChange={(e) => setFormData({...formData, phone: e.target.value})}
-                    placeholder="+91 98765 43210" 
-                    className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-primary-600 focus:ring-1 focus:ring-primary-600 transition text-sm" 
-                    required 
+                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                    placeholder="+91 98765 43210"
+                    className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-primary-600 focus:ring-1 focus:ring-primary-600 transition text-sm"
+                    required
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                  <label htmlFor="service-select" className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
                     Primary Service Needed
                   </label>
-                  <select 
+                  <select
                     id="service-select"
                     value={formData.service}
-                    onChange={(e) => setFormData({...formData, service: e.target.value})}
+                    onChange={(e) => setFormData({ ...formData, service: e.target.value })}
                     className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 focus:outline-none focus:bg-white focus:border-primary-600 focus:ring-1 focus:ring-primary-600 transition text-sm"
                   >
                     {serviceOptions.map((opt, idx) => (
@@ -208,16 +241,16 @@ const Contact: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                  Requirement Scope & Details *
+                <label htmlFor="message-textarea" className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                  Requirement Scope &amp; Details *
                 </label>
-                <textarea 
+                <textarea
                   id="message-textarea"
-                  rows={4} 
+                  rows={4}
                   value={formData.message}
-                  onChange={(e) => setFormData({...formData, message: e.target.value})}
-                  placeholder="Tell us about the number of computers, office locations, timeline, or current technical challenges..." 
-                  className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-primary-600 focus:ring-1 focus:ring-primary-600 transition text-sm" 
+                  onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                  placeholder="Tell us about the number of computers, office locations, timeline, or current technical challenges..."
+                  className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-primary-600 focus:ring-1 focus:ring-primary-600 transition text-sm"
                   required
                 ></textarea>
               </div>
@@ -254,9 +287,9 @@ const Contact: React.FC = () => {
             
             {/* Headquarters Card (Clean White) */}
             <div className="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-8 shadow-sm">
-              <h4 className="text-xl font-bold text-slate-900 mb-6 font-display">
-                Headquarters & Contact
-              </h4>
+              <h3 className="text-xl font-bold text-slate-900 mb-6 font-display">
+                Headquarters &amp; Contact
+              </h3>
 
               <div className="space-y-6">
                 <div className="flex items-start">
@@ -264,12 +297,10 @@ const Contact: React.FC = () => {
                     <MapMarkerIcon className="w-6 h-6" />
                   </div>
                   <div>
-                    <h5 className="text-sm font-bold text-slate-800">Registered Address</h5>
-                    <p className="text-sm text-slate-600 mt-0.5">
-                      Faridabad, Haryana - 121003, India
-                    </p>
+                    <h4 className="text-sm font-bold text-slate-800">Registered Address</h4>
+                    <p className="text-sm text-slate-600 mt-0.5">{SITE_CONFIG.address.display}</p>
                     <span className="text-[11px] text-slate-500 block mt-0.5">
-                      Serving Faridabad, Gurugram, Delhi NCR & All Major Cities
+                      Serving Faridabad, Gurugram, Delhi NCR &amp; All Major Cities
                     </span>
                   </div>
                 </div>
@@ -279,14 +310,17 @@ const Contact: React.FC = () => {
                     <PhoneIcon className="w-6 h-6" />
                   </div>
                   <div>
-                    <h5 className="text-sm font-bold text-slate-800">Direct Phone Hotlines</h5>
+                    <h4 className="text-sm font-bold text-slate-800">Direct Phone Hotlines</h4>
                     <div className="mt-1 space-y-1">
-                      <a href="tel:+917988678921" className="block text-sm text-slate-700 hover:text-primary-600 font-mono font-medium transition">
-                        +91 7988678921 (Primary Support)
-                      </a>
-                      <a href="tel:+918901996668" className="block text-sm text-slate-700 hover:text-primary-600 font-mono font-medium transition">
-                        +91 8901996668 (Sales & AMC)
-                      </a>
+                      {SITE_CONFIG.phones.map((phone) => (
+                        <a
+                          key={phone.href}
+                          href={phone.href}
+                          className="block text-sm text-slate-700 hover:text-primary-600 font-mono font-medium transition"
+                        >
+                          {phone.display} ({phone.label})
+                        </a>
+                      ))}
                     </div>
                   </div>
                 </div>
@@ -296,14 +330,17 @@ const Contact: React.FC = () => {
                     <EnvelopeIcon className="w-6 h-6" />
                   </div>
                   <div>
-                    <h5 className="text-sm font-bold text-slate-800">Email Addresses</h5>
+                    <h4 className="text-sm font-bold text-slate-800">Email Addresses</h4>
                     <div className="mt-1 space-y-1">
-                      <a href="mailto:sbdubey@n4t.in" className="block text-sm text-slate-700 hover:text-emerald-600 font-medium transition">
-                        sbdubey@n4t.in
-                      </a>
-                      <a href="mailto:support@n4t.in" className="block text-sm text-slate-700 hover:text-emerald-600 font-medium transition">
-                        support@n4t.in
-                      </a>
+                      {SITE_CONFIG.emails.map((email) => (
+                        <a
+                          key={email.href}
+                          href={email.href}
+                          className="block text-sm text-slate-700 hover:text-emerald-600 font-medium transition"
+                        >
+                          {email.display}
+                        </a>
+                      ))}
                     </div>
                   </div>
                 </div>
@@ -313,10 +350,8 @@ const Contact: React.FC = () => {
                     <ClockIcon className="w-6 h-6" />
                   </div>
                   <div>
-                    <h5 className="text-sm font-bold text-slate-800">Operation Hours</h5>
-                    <p className="text-sm text-slate-600 mt-0.5">
-                      24 Hours / 7 Days a Week
-                    </p>
+                    <h4 className="text-sm font-bold text-slate-800">Operation Hours</h4>
+                    <p className="text-sm text-slate-600 mt-0.5">{SITE_CONFIG.openingHoursDisplay}</p>
                     <span className="text-[11px] text-emerald-600 font-semibold block mt-0.5">
                       ● Active Emergency Response Available
                     </span>

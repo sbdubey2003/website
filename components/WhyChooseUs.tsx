@@ -1,4 +1,5 @@
 import React from 'react';
+import { useRouter } from '../router';
 import { 
   UserTieIcon, 
   ShieldIcon, 
@@ -10,6 +11,7 @@ import {
 import { getBrandIcon } from './BrandLogos';
 
 const WhyChooseUs: React.FC = () => {
+  const { navigate } = useRouter();
   const pillars = [
     {
       title: 'Certified OEM Engineers',
@@ -113,7 +115,11 @@ const WhyChooseUs: React.FC = () => {
                 title={`Authorized Partner: ${brand}`}
                 onClick={() => {
                   const contact = document.getElementById('contact');
-                  if (contact) contact.scrollIntoView({ behavior: 'smooth' });
+                  if (contact) {
+                    contact.scrollIntoView({ behavior: 'smooth' });
+                  } else {
+                    navigate('/contact');
+                  }
                 }}
               >
                 <div className="flex items-center justify-center transition-transform duration-200 group-hover:scale-110">
