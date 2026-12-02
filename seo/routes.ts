@@ -32,7 +32,7 @@ const DEFAULT_OG_IMAGE = `${SITE_CONFIG.siteUrl}/og-image.png`;
 const STATIC_ROUTES: RouteMeta[] = [
   {
     path: '/',
-    title: 'IT Services & AMC Company in Faridabad | N4T',
+    title: 'Enterprise IT Services & AMC in Faridabad NCR | N4T',
     description:
       'N4T offers IT hardware sales, structured networking, IP CCTV, 24x7 support & IT AMC in Faridabad & Delhi NCR. Request a free site audit today.',
     canonical: `${SITE_CONFIG.siteUrl}/`,
@@ -146,7 +146,7 @@ const STATIC_ROUTES: RouteMeta[] = [
   },
   {
     path: '/blog',
-    title: 'IT Infrastructure Guides & Insights Blog | N4T',
+    title: 'IT Services, AMC & Networking Blog Faridabad | N4T',
     description:
       'Practical IT AMC, business networking, Wi-Fi 6, IP CCTV surveillance, and hardware procurement guides for Faridabad & Delhi NCR businesses by N4T.',
     canonical: `${SITE_CONFIG.siteUrl}/blog`,
@@ -193,7 +193,7 @@ const STATIC_ROUTES: RouteMeta[] = [
   }),
   {
     path: '/privacy-policy',
-    title: 'Privacy Policy & Data Handling | N4T',
+    title: 'Privacy Policy & Client Data Protection Info | N4T',
     description:
       'Read how Network 4 Technologies (N4T) collects, uses, and protects inquiry details submitted via our website quote forms and support channels.',
     canonical: `${SITE_CONFIG.siteUrl}/privacy-policy`,
