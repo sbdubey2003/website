@@ -151,3 +151,113 @@ h1, h2, h3, h4, h5, h6 {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Skip to content link (WCAG 2.4.1) */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: 0.75rem 1.25rem;
+  background: #1d4ed8;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.875rem;
+  border-bottom-right-radius: 0.75rem;
+}
+
+.skip-link:focus {
+  left: 0;
+  outline: 3px solid #38bdf8;
+  outline-offset: 2px;
+}
+
+/* High-contrast accessible focus ring */
+:where(a[href], button, input, select, textarea, summary):focus-visible {
+  outline: 2.5px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* ReactBits animation utilities (respecting prefers-reduced-motion) */
+@keyframes rb-gradient-shift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes rb-shine {
+  0% {
+    background-position: 100%;
+  }
+  100% {
+    background-position: -100%;
+  }
+}
+
+@keyframes rb-star-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes rb-word-rise {
+  from {
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.rb-shiny-text {
+  background-image: linear-gradient(
+    120deg,
+    #1e3a8a 40%,
+    #38bdf8 50%,
+    #1e3a8a 60%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.rb-marquee-paused {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rb-gradient-text {
+    animation: rb-gradient-shift 6s ease infinite;
+  }
+  .rb-shiny-text {
+    animation: rb-shine 4s linear infinite;
+  }
+  .rb-star-spin {
+    animation: rb-star-rotate 5s linear infinite;
+  }
+  .rb-word-rise {
+    animation: rb-word-rise 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee {
+    animation: none;
+  }
+  .animate-pulse,
+  .animate-ping,
+  .animate-bounce {
+    animation: none !important;
+  }
+}
+

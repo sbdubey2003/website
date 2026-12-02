@@ -1,7 +1,12 @@
 import React, { useState, useEffect } from 'react';
+import { AlertTriangle, Sparkles, Loader2, Headphones } from 'lucide-react';
 import { useRouter } from '../router';
 import { SITE_CONFIG } from '../data/siteConfig';
 import { trackEvent } from '../utils/analytics';
+import ShinyText from './reactbits/ShinyText';
+import SpotlightCard from './reactbits/SpotlightCard';
+import GlareHover from './reactbits/GlareHover';
+import Magnet from './reactbits/Magnet';
 import {
   MapMarkerIcon,
   PhoneIcon,
@@ -30,6 +35,7 @@ const Contact: React.FC = () => {
     service: 'IT AMC Support',
     message: '',
   });
+  const [isPrefilled, setIsPrefilled] = useState(false);
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [feedbackMessage, setFeedbackMessage] = useState('');
   const [needsKeyNotice, setNeedsKeyNotice] = useState(false);
@@ -44,6 +50,7 @@ const Contact: React.FC = () => {
         service: serviceParam && serviceOptions.includes(serviceParam) ? serviceParam : prev.service,
         message: messageParam || prev.message,
       }));
+      setIsPrefilled(true);
     }
   }, [search]);
 
@@ -56,6 +63,7 @@ const Contact: React.FC = () => {
         service: detail.service && serviceOptions.includes(detail.service) ? detail.service : prev.service,
         message: detail.message || prev.message,
       }));
+      setIsPrefilled(true);
     };
     window.addEventListener('n4t-prefill-quote', handlePrefill);
     return () => window.removeEventListener('n4t-prefill-quote', handlePrefill);
@@ -82,6 +90,7 @@ const Contact: React.FC = () => {
         trackEvent('quote_form_submit', { service: formData.service });
         setStatus('success');
         setFeedbackMessage(result.message || 'Quote inquiry dispatched to engineering desk!');
+        setIsPrefilled(false);
         setFormData({
           name: '',
           email: '',
@@ -96,23 +105,24 @@ const Contact: React.FC = () => {
           setNeedsKeyNotice(true);
         }
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Unable to connect to the email server. Please check your network.';
       setStatus('error');
-      setFeedbackMessage(err.message || 'Unable to connect to the email server. Please check your network.');
+      setFeedbackMessage(msg);
     }
   };
 
   return (
     <section id="contact" className="py-24 md:py-32 bg-slate-50 text-slate-900 relative">
       <div className="container mx-auto px-4 sm:px-6">
-        
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <span className="inline-block px-3.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-xs font-bold text-primary-700 uppercase tracking-widest mb-4">
-            Connect With Our Engineers
-          </span>
+          <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-xs font-bold text-primary-700 uppercase tracking-widest mb-4">
+            <Headphones className="w-3.5 h-3.5 text-primary-600" aria-hidden="true" />
+            <ShinyText speed={4.5}>Connect With Our Engineers</ShinyText>
+          </div>
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight mb-4 font-display">
-            Let's Discuss Your Technology Requirements
+            Let&apos;s Discuss Your Technology Requirements
           </h2>
           <p className="text-slate-600 text-base sm:text-lg">
             Have an immediate hardware requirement or need ongoing IT maintenance? Our solution architects respond within 30 minutes.
@@ -120,19 +130,33 @@ const Contact: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
-          {/* Left Form: Inquiries & Quotes (Crisp White Card) */}
-          <div className="lg:col-span-7 bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-10 shadow-xl">
-            <h3 className="text-2xl font-bold text-slate-900 mb-2 font-display">
-              Request a Commercial Quote
-            </h3>
+          {/* Left Form: Inquiries & Quotes */}
+          <SpotlightCard
+            spotlightColor="rgba(37, 99, 235, 0.08)"
+            className="lg:col-span-7 bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-10 shadow-xl"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
+              <h3 className="text-2xl font-bold text-slate-900 font-display">
+                Request a Commercial Quote
+              </h3>
+              {isPrefilled && (
+                <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-[11px] font-bold text-primary-700">
+                  <Sparkles className="w-3 h-3 text-primary-600" aria-hidden="true" />
+                  <span>Requirement Prefilled</span>
+                </span>
+              )}
+            </div>
             <p className="text-sm text-slate-500 mb-8">
-              Fill in your organization's details below to receive a formal scope of work & estimate.
+              Fill in your organization&apos;s details below to receive a formal scope of work &amp; estimate.
             </p>
 
             {/* Status Notifications */}
             {status === 'success' && (
-              <div className="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-start space-x-3 animate-fadeIn">
+              <div
+                role="status"
+                aria-live="polite"
+                className="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-start space-x-3"
+              >
                 <CheckCircleIcon className="w-6 h-6 text-emerald-600 flex-shrink-0 mt-0.5" />
                 <div className="text-sm">
                   <div className="font-bold text-emerald-900">Commercial Quote Request Dispatched!</div>
@@ -144,9 +168,13 @@ const Contact: React.FC = () => {
             )}
 
             {status === 'error' && (
-              <div className="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 space-y-2 animate-fadeIn">
+              <div
+                role="alert"
+                aria-live="assertive"
+                className="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 space-y-2"
+              >
                 <div className="flex items-start space-x-3">
-                  <span className="text-amber-600 text-lg flex-shrink-0">⚠️</span>
+                  <AlertTriangle className="w-5 h-5 text-amber-700 flex-shrink-0 mt-0.5" aria-hidden="true" />
                   <div className="text-sm">
                     <div className="font-bold">Inquiry Notice</div>
                     <div className="text-amber-800 text-xs mt-0.5">{feedbackMessage}</div>
@@ -164,9 +192,9 @@ const Contact: React.FC = () => {
 
                 <div className="pt-2 flex items-center justify-between border-t border-amber-200/60 text-xs">
                   <span className="text-slate-600">Need instant response?</span>
-                  <a 
-                    href="https://wa.me/message/PTHIABDDRPO4E1" 
-                    target="_blank" 
+                  <a
+                    href={SITE_CONFIG.whatsappUrl}
+                    target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center text-emerald-700 font-bold hover:underline"
                   >
@@ -184,7 +212,10 @@ const Contact: React.FC = () => {
                   </label>
                   <input
                     id="name-input"
+                    name="name"
                     type="text"
+                    autoComplete="name"
+                    enterKeyHint="next"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     placeholder="e.g. Rahul Sharma"
@@ -198,7 +229,11 @@ const Contact: React.FC = () => {
                   </label>
                   <input
                     id="email-input"
+                    name="email"
                     type="email"
+                    autoComplete="email"
+                    inputMode="email"
+                    enterKeyHint="next"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     placeholder="name@company.com"
@@ -215,7 +250,11 @@ const Contact: React.FC = () => {
                   </label>
                   <input
                     id="phone-input"
+                    name="phone"
                     type="tel"
+                    autoComplete="tel"
+                    inputMode="tel"
+                    enterKeyHint="next"
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                     placeholder="+91 98765 43210"
@@ -229,6 +268,7 @@ const Contact: React.FC = () => {
                   </label>
                   <select
                     id="service-select"
+                    name="service"
                     value={formData.service}
                     onChange={(e) => setFormData({ ...formData, service: e.target.value })}
                     className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 focus:outline-none focus:bg-white focus:border-primary-600 focus:ring-1 focus:ring-primary-600 transition text-sm"
@@ -248,6 +288,7 @@ const Contact: React.FC = () => {
                 </label>
                 <textarea
                   id="message-textarea"
+                  name="message"
                   rows={4}
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
@@ -257,38 +298,38 @@ const Contact: React.FC = () => {
                 ></textarea>
               </div>
 
-              <button 
-                type="submit" 
-                disabled={status === 'loading'}
-                className={`w-full py-4 px-8 rounded-xl font-bold text-white transition duration-300 flex items-center justify-center space-x-2 text-base shadow-xl shadow-blue-500/20 ${
-                  status === 'loading' 
-                    ? 'bg-primary-400 cursor-not-allowed' 
-                    : 'bg-gradient-to-r from-primary-600 to-secondary-600 hover:from-primary-700 hover:to-secondary-700 active:scale-[0.99]'
-                }`}
-              >
-                {status === 'loading' ? (
-                  <>
-                    <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                    </svg>
-                    <span>Sending to Engineering Desk...</span>
-                  </>
-                ) : (
-                  <>
-                    <span>Request Commercial Quote</span>
-                    <ArrowRightIcon className="w-5 h-5" />
-                  </>
-                )}
-              </button>
+              <Magnet className="w-full" padding={24} strength={0.1}>
+                <button
+                  type="submit"
+                  disabled={status === 'loading'}
+                  className={`w-full py-4 px-8 rounded-xl font-bold text-white transition duration-300 flex items-center justify-center space-x-2 text-base shadow-xl shadow-blue-500/20 cursor-pointer ${
+                    status === 'loading'
+                      ? 'bg-primary-400 cursor-not-allowed'
+                      : 'bg-gradient-to-r from-primary-600 to-secondary-600 hover:from-primary-700 hover:to-secondary-700 active:scale-[0.99]'
+                  }`}
+                >
+                  {status === 'loading' ? (
+                    <>
+                      <Loader2 className="animate-spin -ml-1 mr-2 h-5 w-5 text-white" aria-hidden="true" />
+                      <span>Sending to Engineering Desk...</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Request Commercial Quote</span>
+                      <ArrowRightIcon className="w-5 h-5" />
+                    </>
+                  )}
+                </button>
+              </Magnet>
             </form>
-          </div>
+          </SpotlightCard>
 
           {/* Right Column: Direct Info & Quick Hotline */}
           <div className="lg:col-span-5 space-y-6">
-            
-            {/* Headquarters Card (Clean White) */}
-            <div className="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-8 shadow-sm">
+            <SpotlightCard
+              spotlightColor="rgba(8, 145, 178, 0.1)"
+              className="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-8 shadow-sm"
+            >
               <h3 className="text-xl font-bold text-slate-900 mb-6 font-display">
                 Headquarters &amp; Contact
               </h3>
@@ -308,7 +349,7 @@ const Contact: React.FC = () => {
                 </div>
 
                 <div className="flex items-start">
-                  <div className="flex-shrink-0 w-12 h-12 rounded-2xl bg-cyan-50 text-cyan-600 border border-cyan-100 flex items-center justify-center mr-4">
+                  <div className="flex-shrink-0 w-12 h-12 rounded-2xl bg-cyan-50 text-cyan-700 border border-cyan-100 flex items-center justify-center mr-4">
                     <PhoneIcon className="w-6 h-6" />
                   </div>
                   <div>
@@ -361,34 +402,35 @@ const Contact: React.FC = () => {
                   </div>
                 </div>
               </div>
-            </div>
+            </SpotlightCard>
 
-            {/* Direct WhatsApp Quick Chat Banner (Light Mode) */}
-            <div className="rounded-3xl p-6 bg-emerald-50 border border-emerald-200/80 shadow-md flex items-center justify-between">
-              <div className="flex items-center space-x-4">
-                <div className="p-3 rounded-2xl bg-emerald-700 text-white shadow-md">
-                  <WhatsAppIcon className="w-7 h-7" />
+            {/* Direct WhatsApp Quick Chat Banner */}
+            <GlareHover className="rounded-3xl" glareOpacity={0.2}>
+              <div className="rounded-3xl p-6 bg-emerald-50 border border-emerald-200/80 shadow-md flex items-center justify-between gap-3">
+                <div className="flex items-center space-x-4">
+                  <div className="p-3 rounded-2xl bg-emerald-700 text-white shadow-md">
+                    <WhatsAppIcon className="w-7 h-7" />
+                  </div>
+                  <div>
+                    <div className="text-sm font-bold text-slate-900">Instant WhatsApp Chat</div>
+                    <div className="text-xs text-slate-600">Directly message our IT Support Desk</div>
+                  </div>
                 </div>
-                <div>
-                  <div className="text-sm font-bold text-slate-900">Instant WhatsApp Chat</div>
-                  <div className="text-xs text-slate-600">Directly message our IT Support Desk</div>
-                </div>
+                <Magnet padding={18} strength={0.14}>
+                  <a
+                    href={SITE_CONFIG.whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => trackEvent('whatsapp_click', { location: 'contact_banner' })}
+                    className="inline-block px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 shadow transition whitespace-nowrap"
+                  >
+                    Chat Now
+                  </a>
+                </Magnet>
               </div>
-              <a 
-                href="https://wa.me/message/PTHIABDDRPO4E1" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                onClick={() => trackEvent('whatsapp_click', { location: 'contact_banner' })}
-                className="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 shadow transition"
-              >
-                Chat Now
-              </a>
-            </div>
-
+            </GlareHover>
           </div>
-
         </div>
-
       </div>
     </section>
   );

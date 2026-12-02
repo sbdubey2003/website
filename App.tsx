@@ -1,10 +1,15 @@
 import React, { useEffect, useMemo, Suspense } from 'react';
+import { LazyMotion, MotionConfig } from 'motion/react';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import DeferredAIChatBot from './components/DeferredAIChatBot';
+import QuickSearchModal from './components/QuickSearchModal';
+import ClickSpark from './components/reactbits/ClickSpark';
 import { RouterProvider, useRouter } from './router';
 import { resolveRouteMeta } from './seo/routes';
 import { matchRouteDescriptor, ResolvedRouteComponent } from './routeLoader';
+
+const loadMotionFeatures = () => import('./utils/motionFeatures').then((mod) => mod.default);
 
 const LazyHomePage = React.lazy(() => import('./pages/HomePage'));
 const LazyAboutPage = React.lazy(() => import('./pages/AboutPage'));
@@ -125,16 +130,26 @@ interface AppProps {
 
 const App: React.FC<AppProps> = ({ initialPath = '/', initialPage, syncPage }) => {
   return (
-    <RouterProvider initialPath={initialPath}>
-      <div className="flex flex-col min-h-screen bg-slate-50 text-slate-900 antialiased selection:bg-primary-600 selection:text-white">
-        <Header />
-        <main className="flex-grow">
-          <PageRenderer initialPath={initialPath} initialPage={initialPage} syncPage={syncPage} />
-        </main>
-        <Footer />
-        <DeferredAIChatBot />
-      </div>
-    </RouterProvider>
+    <LazyMotion features={loadMotionFeatures}>
+      <MotionConfig reducedMotion="user">
+        <RouterProvider initialPath={initialPath}>
+          <ClickSpark sparkColor="#2563eb" sparkSize={9} sparkRadius={16} sparkCount={8} duration={360}>
+            <div className="flex flex-col min-h-screen bg-slate-50 text-slate-900 antialiased selection:bg-primary-600 selection:text-white">
+              <a href="#main-content" className="skip-link">
+                Skip to main content
+              </a>
+              <Header />
+              <main id="main-content" tabIndex={-1} className="flex-grow focus:outline-none">
+                <PageRenderer initialPath={initialPath} initialPage={initialPage} syncPage={syncPage} />
+              </main>
+              <Footer />
+              <DeferredAIChatBot />
+              <QuickSearchModal />
+            </div>
+          </ClickSpark>
+        </RouterProvider>
+      </MotionConfig>
+    </LazyMotion>
   );
 };
 

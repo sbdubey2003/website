@@ -1,6 +1,11 @@
 import React from 'react';
+import { BookOpen } from 'lucide-react';
 import Breadcrumbs from '../components/Breadcrumbs';
 import CTA from '../components/CTA';
+import BlurText from '../components/reactbits/BlurText';
+import ShinyText from '../components/reactbits/ShinyText';
+import SpotlightCard from '../components/reactbits/SpotlightCard';
+import GlareHover from '../components/reactbits/GlareHover';
 import { Link } from '../router';
 import { BLOG_POSTS, PROPOSED_BLOG_TOPICS } from '../data/blogData';
 import { SERVICE_OFFERINGS } from '../data/servicesData';
@@ -13,11 +18,12 @@ const BlogPage: React.FC = () => {
         <div className="container mx-auto px-4 sm:px-6 max-w-5xl">
           <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Blog' }]} />
 
-          <span className="inline-block px-3.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-xs font-bold text-primary-700 uppercase tracking-widest mb-4">
-            N4T Knowledge Hub
-          </span>
+          <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-xs font-bold text-primary-700 uppercase tracking-widest mb-4">
+            <BookOpen className="w-3.5 h-3.5 text-primary-600" aria-hidden="true" />
+            <ShinyText speed={4.5}>N4T Knowledge Hub</ShinyText>
+          </div>
           <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight mb-4 font-display">
-            IT Infrastructure, Networking &amp; Security Guides
+            <BlurText text="IT Infrastructure, Networking & Security Guides" />
           </h1>
           <p className="text-base sm:text-lg text-slate-600 leading-relaxed mb-10">
             Practical technical guides on IT AMC pricing, CAT6 vs. optical fiber cabling, enterprise Wi-Fi, and IP CCTV surveillance for businesses in Faridabad and Delhi NCR.
@@ -27,32 +33,36 @@ const BlogPage: React.FC = () => {
           <h2 className="text-2xl font-bold text-slate-900 mb-6 font-display">Featured Technical Guides</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-14">
             {BLOG_POSTS.map((post) => (
-              <article
-                key={post.slug}
-                className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm hover:shadow-lg hover:border-blue-400/60 transition flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center justify-between text-xs mb-3">
-                    <span className="px-2.5 py-1 rounded-full bg-blue-50 text-primary-700 border border-blue-200 font-bold">
-                      {post.category}
-                    </span>
-                    <span className="text-slate-600 font-medium">{post.readTime}</span>
-                  </div>
-                  <h3 className="text-lg font-bold text-slate-900 mb-2 font-display">
-                    <Link to={post.path} className="hover:text-primary-600 transition">
-                      {post.title}
-                    </Link>
-                  </h3>
-                  <p className="text-sm text-slate-600 leading-relaxed mb-4">{post.excerpt}</p>
-                </div>
+              <GlareHover key={post.slug} className="rounded-3xl" glareOpacity={0.18}>
+                <SpotlightCard
+                  spotlightColor="rgba(37, 99, 235, 0.08)"
+                  className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm hover:shadow-lg hover:border-blue-400/60 transition flex flex-col justify-between h-full"
+                >
+                  <article className="flex flex-col justify-between h-full">
+                    <div>
+                      <div className="flex items-center justify-between text-xs mb-3">
+                        <span className="px-2.5 py-1 rounded-full bg-blue-50 text-primary-700 border border-blue-200 font-bold">
+                          {post.category}
+                        </span>
+                        <span className="text-slate-600 font-medium">{post.readTime}</span>
+                      </div>
+                      <h3 className="text-lg font-bold text-slate-900 mb-2 font-display">
+                        <Link to={post.path} className="hover:text-primary-600 transition">
+                          {post.title}
+                        </Link>
+                      </h3>
+                      <p className="text-sm text-slate-600 leading-relaxed mb-4">{post.excerpt}</p>
+                    </div>
 
-                <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
-                  <span className="text-slate-600">{post.publishedDate}</span>
-                  <Link to={post.path} className="font-bold text-primary-600 inline-flex items-center hover:underline">
-                    Read Guide <ArrowRightIcon className="w-3.5 h-3.5 ml-1" />
-                  </Link>
-                </div>
-              </article>
+                    <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
+                      <span className="text-slate-600">{post.publishedDate}</span>
+                      <Link to={post.path} className="font-bold text-primary-600 inline-flex items-center hover:underline">
+                        Read Guide <ArrowRightIcon className="w-3.5 h-3.5 ml-1" />
+                      </Link>
+                    </div>
+                  </article>
+                </SpotlightCard>
+              </GlareHover>
             ))}
           </div>
 

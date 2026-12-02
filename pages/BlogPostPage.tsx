@@ -1,6 +1,9 @@
 import React from 'react';
 import Breadcrumbs from '../components/Breadcrumbs';
 import CTA from '../components/CTA';
+import BlurText from '../components/reactbits/BlurText';
+import SpotlightCard from '../components/reactbits/SpotlightCard';
+import Magnet from '../components/reactbits/Magnet';
 import { Link } from '../router';
 import { BlogPost } from '../data/blogData';
 import { getServiceBySlug } from '../data/servicesData';
@@ -34,12 +37,15 @@ const BlogPostPage: React.FC<BlogPostPageProps> = ({ post }) => {
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight mb-6 font-display">
-            {post.title}
+            <BlurText text={post.title} />
           </h1>
 
           <p className="text-base sm:text-lg text-slate-600 leading-relaxed mb-8">{post.excerpt}</p>
 
-          <div className="bg-white border border-slate-200 rounded-3xl p-7 sm:p-10 shadow-sm space-y-8">
+          <SpotlightCard
+            spotlightColor="rgba(37, 99, 235, 0.06)"
+            className="bg-white border border-slate-200 rounded-3xl p-7 sm:p-10 shadow-sm space-y-8"
+          >
             {post.sections.map((section) => (
               <section key={section.heading} className="space-y-3">
                 <h2 className="text-2xl font-bold text-slate-900 font-display">{section.heading}</h2>
@@ -68,16 +74,18 @@ const BlogPostPage: React.FC<BlogPostPageProps> = ({ post }) => {
                     {relatedService.name}
                   </div>
                 </div>
-                <Link
-                  to={relatedService.path}
-                  className="inline-flex items-center px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-primary-600 to-secondary-600 shadow-md"
-                >
-                  <span>View Service Page</span>
-                  <ArrowRightIcon className="w-4 h-4 ml-2" />
-                </Link>
+                <Magnet padding={20} strength={0.12}>
+                  <Link
+                    to={relatedService.path}
+                    className="inline-flex items-center px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-primary-600 to-secondary-600 shadow-md"
+                  >
+                    <span>View Service Page</span>
+                    <ArrowRightIcon className="w-4 h-4 ml-2" />
+                  </Link>
+                </Magnet>
               </div>
             )}
-          </div>
+          </SpotlightCard>
         </div>
       </article>
 

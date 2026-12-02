@@ -1,7 +1,16 @@
 import React from 'react';
+import { Sparkles } from 'lucide-react';
 import Breadcrumbs from '../components/Breadcrumbs';
 import AMCCalculator from '../components/AMCCalculator';
 import CTA from '../components/CTA';
+import BlurText from '../components/reactbits/BlurText';
+import ShinyText from '../components/reactbits/ShinyText';
+import SpotlightCard from '../components/reactbits/SpotlightCard';
+import GlareHover from '../components/reactbits/GlareHover';
+import StarBorder from '../components/reactbits/StarBorder';
+import Magnet from '../components/reactbits/Magnet';
+import Stepper from '../components/reactbits/Stepper';
+import AnimatedAccordion from '../components/reactbits/AnimatedAccordion';
 import { Link } from '../router';
 import { ServiceOffering, getServiceBySlug } from '../data/servicesData';
 import { SITE_CONFIG } from '../data/siteConfig';
@@ -29,25 +38,32 @@ const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ service }) => {
             ]}
           />
 
-          <span className="inline-block px-3.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-xs font-bold text-primary-700 uppercase tracking-widest mb-4">
-            {service.badge} &bull; {SITE_CONFIG.shortName}
-          </span>
+          <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-xs font-bold text-primary-700 uppercase tracking-widest mb-4">
+            <Sparkles className="w-3.5 h-3.5 text-primary-600" aria-hidden="true" />
+            <ShinyText speed={4.5}>
+              {service.badge} &bull; {SITE_CONFIG.shortName}
+            </ShinyText>
+          </div>
 
           <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight mb-6 font-display">
-            {service.h1}
+            <BlurText text={service.h1} />
           </h1>
 
           <p className="text-base sm:text-lg text-slate-600 leading-relaxed mb-8">{service.summary}</p>
 
           <div className="flex flex-wrap items-center gap-4 mb-12">
-            <Link
-              to={`/contact?service=${encodeURIComponent(service.contactOption)}`}
-              onClick={() => trackEvent('get_quote_click', { location: service.slug })}
-              className="inline-flex items-center px-7 py-3.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-primary-600 to-secondary-600 shadow-lg"
-            >
-              <span>Request Commercial Quote</span>
-              <ArrowRightIcon className="w-4 h-4 ml-2" />
-            </Link>
+            <Magnet padding={24} strength={0.14}>
+              <StarBorder color="#38bdf8" speed="4.5s" thickness={2} className="rounded-xl">
+                <Link
+                  to={`/contact?service=${encodeURIComponent(service.contactOption)}`}
+                  onClick={() => trackEvent('get_quote_click', { location: service.slug })}
+                  className="inline-flex items-center px-7 py-3.5 rounded-[10px] text-sm font-bold text-white bg-gradient-to-r from-primary-600 to-secondary-600 hover:from-primary-700 hover:to-secondary-700 shadow-lg"
+                >
+                  <span>Request Commercial Quote</span>
+                  <ArrowRightIcon className="w-4 h-4 ml-2" />
+                </Link>
+              </StarBorder>
+            </Magnet>
 
             <a
               href={SITE_CONFIG.phones[0].href}
@@ -63,7 +79,7 @@ const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ service }) => {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => trackEvent('whatsapp_click', { location: service.slug })}
-              className="inline-flex items-center px-6 py-3.5 rounded-xl text-sm font-bold text-white bg-emerald-700 hover:bg-emerald-800 transition"
+              className="inline-flex items-center px-6 py-3.5 rounded-xl text-sm font-bold text-white bg-emerald-700 hover:bg-emerald-800 transition shadow-sm"
             >
               <WhatsAppIcon className="w-4 h-4 mr-2" />
               <span>WhatsApp Desk</span>
@@ -71,7 +87,10 @@ const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ service }) => {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-12">
-            <div className="lg:col-span-7 bg-white border border-slate-200 rounded-3xl p-7 shadow-sm space-y-5">
+            <SpotlightCard
+              spotlightColor="rgba(37, 99, 235, 0.08)"
+              className="lg:col-span-7 bg-white border border-slate-200 rounded-3xl p-7 shadow-sm space-y-5"
+            >
               <h2 className="text-2xl font-bold text-slate-900 font-display">
                 Service Overview &amp; Regional Scope
               </h2>
@@ -104,10 +123,13 @@ const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ service }) => {
                   </li>
                 ))}
               </ul>
-            </div>
+            </SpotlightCard>
 
             <aside className="lg:col-span-5 space-y-6">
-              <div className="bg-white border border-slate-200 rounded-3xl p-7 shadow-sm">
+              <SpotlightCard
+                spotlightColor="rgba(37, 99, 235, 0.08)"
+                className="bg-white border border-slate-200 rounded-3xl p-7 shadow-sm"
+              >
                 <h2 className="text-lg font-bold text-slate-900 mb-3 font-display">
                   Who We Serve
                 </h2>
@@ -121,9 +143,12 @@ const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ service }) => {
                     </li>
                   ))}
                 </ul>
-              </div>
+              </SpotlightCard>
 
-              <div className="bg-white border border-slate-200 rounded-3xl p-7 shadow-sm">
+              <SpotlightCard
+                spotlightColor="rgba(8, 145, 178, 0.08)"
+                className="bg-white border border-slate-200 rounded-3xl p-7 shadow-sm"
+              >
                 <h2 className="text-lg font-bold text-slate-900 mb-3 font-display">
                   Supported OEM Brands &amp; Platforms
                 </h2>
@@ -131,15 +156,18 @@ const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ service }) => {
                   {service.brands.map((brand) => (
                     <span
                       key={brand}
-                      className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-50 border border-slate-200 text-slate-700"
+                      className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-50 border border-slate-200 text-slate-700 hover:border-blue-300 transition-colors"
                     >
                       {brand}
                     </span>
                   ))}
                 </div>
-              </div>
+              </SpotlightCard>
 
-              <div className="bg-white border border-slate-200 rounded-3xl p-7 shadow-sm">
+              <SpotlightCard
+                spotlightColor="rgba(5, 150, 105, 0.08)"
+                className="bg-white border border-slate-200 rounded-3xl p-7 shadow-sm"
+              >
                 <h2 className="text-lg font-bold text-slate-900 mb-3 font-display">
                   Service Coverage Area
                 </h2>
@@ -157,41 +185,24 @@ const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ service }) => {
                   </Link>
                   .
                 </p>
-              </div>
+              </SpotlightCard>
             </aside>
           </div>
 
-          {/* 4-Step Delivery Process */}
+          {/* 4-Step Delivery Process (Interactive ReactBits Stepper) */}
           <div className="bg-white border border-slate-200 rounded-3xl p-7 sm:p-9 shadow-sm mb-12">
             <h2 className="text-2xl font-bold text-slate-900 mb-6 font-display">
               Our 4-Step Implementation Process
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {service.process.map((item) => (
-                <div key={item.step} className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80">
-                  <span className="inline-block text-xs font-extrabold font-mono text-primary-700 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-lg mb-3">
-                    STEP {item.step}
-                  </span>
-                  <h3 className="text-base font-bold text-slate-900 mb-2 font-display">{item.title}</h3>
-                  <p className="text-xs text-slate-600 leading-relaxed">{item.description}</p>
-                </div>
-              ))}
-            </div>
+            <Stepper steps={service.process} idPrefix={`process-${service.slug}`} />
           </div>
 
-          {/* Frequently Asked Questions */}
+          {/* Frequently Asked Questions (Interactive ReactBits AnimatedAccordion) */}
           <div className="bg-white border border-slate-200 rounded-3xl p-7 sm:p-9 shadow-sm mb-12">
             <h2 className="text-2xl font-bold text-slate-900 mb-6 font-display">
               Frequently Asked Questions
             </h2>
-            <div className="space-y-4">
-              {service.faqs.map((faq) => (
-                <div key={faq.question} className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80">
-                  <h3 className="text-base font-bold text-slate-900 mb-2 font-display">{faq.question}</h3>
-                  <p className="text-sm text-slate-600 leading-relaxed">{faq.answer}</p>
-                </div>
-              ))}
-            </div>
+            <AnimatedAccordion items={service.faqs} idPrefix={`faq-${service.slug}`} />
           </div>
 
           {relatedServices.length > 0 && (
@@ -199,17 +210,18 @@ const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ service }) => {
               <h2 className="text-2xl font-bold text-slate-900 mb-6 font-display">Related N4T Services</h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {relatedServices.map((rel) => (
-                  <Link
-                    key={rel.slug}
-                    to={rel.path}
-                    className="bg-white border border-slate-200 rounded-2xl p-6 hover:border-primary-500 hover:shadow-md transition block"
-                  >
-                    <h3 className="text-base font-bold text-slate-900 mb-2 font-display">{rel.shortTitle}</h3>
-                    <p className="text-xs text-slate-600 leading-relaxed mb-3">{rel.summary}</p>
-                    <span className="text-xs font-bold text-primary-600 inline-flex items-center">
-                      Explore service <ArrowRightIcon className="w-3.5 h-3.5 ml-1" />
-                    </span>
-                  </Link>
+                  <GlareHover key={rel.slug} className="rounded-2xl" glareOpacity={0.18}>
+                    <Link
+                      to={rel.path}
+                      className="bg-white border border-slate-200 rounded-2xl p-6 hover:border-primary-500 hover:shadow-md transition block h-full"
+                    >
+                      <h3 className="text-base font-bold text-slate-900 mb-2 font-display">{rel.shortTitle}</h3>
+                      <p className="text-xs text-slate-600 leading-relaxed mb-3">{rel.summary}</p>
+                      <span className="text-xs font-bold text-primary-600 inline-flex items-center">
+                        Explore service <ArrowRightIcon className="w-3.5 h-3.5 ml-1" />
+                      </span>
+                    </Link>
+                  </GlareHover>
                 ))}
               </div>
             </div>

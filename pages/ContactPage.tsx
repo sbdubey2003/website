@@ -1,6 +1,9 @@
 import React from 'react';
 import Breadcrumbs from '../components/Breadcrumbs';
 import Contact from '../components/Contact';
+import BlurText from '../components/reactbits/BlurText';
+import SpotlightCard from '../components/reactbits/SpotlightCard';
+import Magnet from '../components/reactbits/Magnet';
 import { SITE_CONFIG } from '../data/siteConfig';
 import { trackEvent } from '../utils/analytics';
 import { PhoneIcon, WhatsAppIcon } from '../components/Icons';
@@ -12,30 +15,34 @@ const ContactPage: React.FC = () => {
         <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Contact' }]} />
         <div className="max-w-3xl mb-8">
           <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight mb-3 font-display">
-            Contact Network 4 Technologies (N4T) in Faridabad
+            <BlurText text="Contact Network 4 Technologies (N4T) in Faridabad" />
           </h1>
           <p className="text-base sm:text-lg text-slate-600 leading-relaxed mb-6">
             Reach our engineering and commercial sales desk across {SITE_CONFIG.serviceAreas.join(', ')} for IT hardware, networking, CCTV, or AMC quotations.
           </p>
           <div className="flex flex-wrap gap-3">
-            <a
-              href={SITE_CONFIG.phones[0].href}
-              onClick={() => trackEvent('tel_click', { location: 'contact_hero' })}
-              className="inline-flex items-center px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-primary-600 hover:bg-primary-700 transition"
-            >
-              <PhoneIcon className="w-4 h-4 mr-2" />
-              <span>Call {SITE_CONFIG.phones[0].display}</span>
-            </a>
-            <a
-              href={SITE_CONFIG.whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => trackEvent('whatsapp_click', { location: 'contact_hero' })}
-              className="inline-flex items-center px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-emerald-700 hover:bg-emerald-800 transition"
-            >
-              <WhatsAppIcon className="w-4 h-4 mr-2" />
-              <span>WhatsApp Direct</span>
-            </a>
+            <Magnet padding={20} strength={0.12}>
+              <a
+                href={SITE_CONFIG.phones[0].href}
+                onClick={() => trackEvent('tel_click', { location: 'contact_hero' })}
+                className="inline-flex items-center px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-primary-600 hover:bg-primary-700 transition shadow-sm"
+              >
+                <PhoneIcon className="w-4 h-4 mr-2" />
+                <span>Call {SITE_CONFIG.phones[0].display}</span>
+              </a>
+            </Magnet>
+            <Magnet padding={20} strength={0.12}>
+              <a
+                href={SITE_CONFIG.whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackEvent('whatsapp_click', { location: 'contact_hero' })}
+                className="inline-flex items-center px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-emerald-700 hover:bg-emerald-800 transition shadow-sm"
+              >
+                <WhatsAppIcon className="w-4 h-4 mr-2" />
+                <span>WhatsApp Direct</span>
+              </a>
+            </Magnet>
           </div>
         </div>
       </div>
@@ -45,7 +52,10 @@ const ContactPage: React.FC = () => {
       {/* Embedded Service Area Map (Faridabad 121003; TODO: replace q= query with exact verified street pin / GBP CID) */}
       <section className="pb-20 bg-slate-50">
         <div className="container mx-auto px-4 sm:px-6">
-          <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm">
+          <SpotlightCard
+            spotlightColor="rgba(37, 99, 235, 0.06)"
+            className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm"
+          >
             <h2 className="text-2xl font-bold text-slate-900 mb-2 font-display">
               Faridabad Headquarters &amp; Delhi NCR Service Area
             </h2>
@@ -63,7 +73,7 @@ const ContactPage: React.FC = () => {
                 referrerPolicy="no-referrer-when-downgrade"
               />
             </div>
-          </div>
+          </SpotlightCard>
         </div>
       </section>
     </div>

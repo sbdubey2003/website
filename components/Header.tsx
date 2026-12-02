@@ -1,8 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { Bot, Search, ArrowRight, Menu, X, ChevronDown } from 'lucide-react';
 import { Link, useRouter } from '../router';
 import { SITE_CONFIG } from '../data/siteConfig';
 import { trackEvent } from '../utils/analytics';
 import { BrandLogoPicture } from './OptimizedImage';
+import Magnet from './reactbits/Magnet';
 import {
   NetworkWiredIcon,
   DesktopIcon,
@@ -18,13 +20,14 @@ const Header: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isServicesMenuOpen, setIsServicesMenuOpen] = useState(false);
   const [isMobileServicesOpen, setIsMobileServicesOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
   const { pathname } = useRouter();
 
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 30);
     };
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
@@ -32,6 +35,40 @@ const Header: React.FC = () => {
     setIsMenuOpen(false);
     setIsServicesMenuOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsServicesMenuOpen(false);
+        setIsMenuOpen(false);
+      }
+    };
+    const handleClickOutside = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setIsServicesMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
+
+  const isRouteActive = (targetPath: string) => {
+    if (targetPath === '/') return pathname === '/';
+    if (targetPath === '/services') return pathname === '/services' || pathname.startsWith('/services/');
+    if (targetPath === '/blog') return pathname === '/blog' || pathname.startsWith('/blog/');
+    return pathname === targetPath;
+  };
+
+  const navLinkClass = (active: boolean) =>
+    `relative px-3 xl:px-3.5 py-2 text-sm font-semibold rounded-xl transition-colors whitespace-nowrap ${
+      active
+        ? 'text-primary-700 bg-blue-50/90 border border-blue-200/80'
+        : 'text-slate-700 hover:text-primary-600 hover:bg-slate-100 border border-transparent'
+    }`;
 
   const serviceItems = [
     {
@@ -73,19 +110,19 @@ const Header: React.FC = () => {
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
-      {/* Top emergency hotline bar (Compact Light Mode) */}
+      {/* Top emergency hotline bar */}
       <div
         className={`hidden md:block bg-slate-100/95 text-slate-600 text-[11px] py-1 px-4 border-b border-slate-200 transition-opacity duration-300 ${
-          isScrolled ? 'opacity-0 h-0 overflow-hidden py-0' : 'opacity-100'
+          isScrolled ? 'opacity-0 h-0 overflow-hidden py-0 pointer-events-none' : 'opacity-100'
         }`}
       >
         <div className="container mx-auto flex justify-between items-center">
           <div className="flex items-center space-x-3">
             <span className="flex items-center text-emerald-700 font-semibold">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5 animate-pulse"></span>
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5 animate-pulse" aria-hidden="true"></span>
               24x7 Pan-India IT Support &amp; Emergency Service
             </span>
-            <span className="text-slate-300">|</span>
+            <span className="text-slate-300" aria-hidden="true">|</span>
             <span className="text-slate-500 font-medium">Faridabad, Delhi NCR &amp; Across India</span>
           </div>
           <div className="flex items-center space-x-5 font-medium">
@@ -119,89 +156,110 @@ const Header: React.FC = () => {
         }`}
       >
         <div className="container mx-auto px-4 sm:px-6">
-          <div className="flex justify-between items-center">
+          <div className="flex justify-between items-center gap-2">
             {/* Logo */}
-            <Link to="/" className="flex items-center group py-0.5">
+            <Link to="/" className="flex items-center group py-0.5 flex-shrink-0">
               <BrandLogoPicture
                 alt="N4T - Network 4 Technologies Logo"
                 priority={true}
-                className="w-36 sm:w-44 md:w-52 h-auto max-h-12 sm:max-h-13 md:max-h-14 object-contain transition-transform duration-200 group-hover:scale-105"
+                className="w-32 sm:w-40 md:w-44 xl:w-48 h-auto max-h-12 sm:max-h-13 object-contain transition-transform duration-200 group-hover:scale-105"
               />
             </Link>
 
-            {/* Desktop Navigation Links (Light Theme) */}
+            {/* Desktop Navigation Links */}
             <nav aria-label="Primary Navigation" className="hidden lg:flex items-center space-x-1">
               <Link
                 to="/"
-                className="px-4 py-2 text-sm font-semibold text-slate-700 hover:text-primary-600 rounded-lg hover:bg-slate-100 transition"
+                aria-current={isRouteActive('/') ? 'page' : undefined}
+                className={navLinkClass(isRouteActive('/'))}
               >
-                Home
+                <span>Home</span>
+                {isRouteActive('/') && (
+                  <span aria-hidden="true" className="absolute left-3 right-3 bottom-1 h-0.5 rounded-full bg-primary-600" />
+                )}
               </Link>
 
               {/* Services Dropdown */}
               <div
+                ref={dropdownRef}
                 className="relative"
                 onMouseEnter={() => setIsServicesMenuOpen(true)}
                 onMouseLeave={() => setIsServicesMenuOpen(false)}
+                onFocus={() => setIsServicesMenuOpen(true)}
+                onBlur={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                    setIsServicesMenuOpen(false);
+                  }
+                }}
               >
                 <Link
                   to="/services"
-                  className="flex items-center px-4 py-2 text-sm font-semibold text-slate-700 hover:text-primary-600 rounded-lg hover:bg-slate-100 transition"
+                  aria-current={isRouteActive('/services') ? 'page' : undefined}
+                  aria-haspopup="true"
+                  aria-expanded={isServicesMenuOpen}
+                  className={`${navLinkClass(isRouteActive('/services'))} inline-flex items-center gap-1.5`}
                 >
                   <span>Services</span>
-                  <svg
-                    className={`w-4 h-4 ml-1.5 text-slate-400 transform transition-transform duration-200 ${
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 text-slate-500 transform transition-transform duration-200 ${
                       isServicesMenuOpen ? 'rotate-180 text-primary-600' : ''
                     }`}
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
                     aria-hidden="true"
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
-                  </svg>
+                  />
+                  {isRouteActive('/services') && (
+                    <span aria-hidden="true" className="absolute left-3 right-3 bottom-1 h-0.5 rounded-full bg-primary-600" />
+                  )}
                 </Link>
 
-                {/* Dropdown Menu (Clean White Shadow) */}
+                {/* Dropdown Menu */}
                 <div
+                  id="desktop-services-menu"
                   className={`absolute top-full left-0 w-80 bg-white rounded-2xl shadow-2xl border border-slate-200 p-3 mt-2 transition-all duration-200 ${
-                    isServicesMenuOpen ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-2 pointer-events-none'
+                    isServicesMenuOpen
+                      ? 'opacity-100 translate-y-0 pointer-events-auto visible'
+                      : 'opacity-0 translate-y-2 pointer-events-none invisible'
                   }`}
                 >
                   <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider px-3 py-1 mb-1">
                     Enterprise Capabilities
                   </div>
                   <div className="space-y-1">
-                    {serviceItems.map((item) => (
-                      <Link
-                        key={item.path}
-                        to={item.path}
-                        onClick={() => setIsServicesMenuOpen(false)}
-                        className="flex items-start p-2.5 rounded-xl hover:bg-blue-50/70 transition group"
-                      >
-                        <div className="p-2 rounded-lg bg-slate-100 group-hover:bg-blue-100 mr-3 transition">
-                          {item.icon}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center justify-between">
-                            <span className="text-sm font-bold text-slate-800 group-hover:text-primary-600 transition">
-                              {item.title}
-                            </span>
-                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">
-                              {item.badge}
-                            </span>
+                    {serviceItems.map((item) => {
+                      const itemActive = pathname === item.path;
+                      return (
+                        <Link
+                          key={item.path}
+                          to={item.path}
+                          aria-current={itemActive ? 'page' : undefined}
+                          onClick={() => setIsServicesMenuOpen(false)}
+                          className={`flex items-start p-2.5 rounded-xl transition group ${
+                            itemActive ? 'bg-blue-50 border border-blue-200/80' : 'hover:bg-blue-50/70'
+                          }`}
+                        >
+                          <div className="p-2 rounded-lg bg-slate-100 group-hover:bg-blue-100 mr-3 transition">
+                            {item.icon}
                           </div>
-                          <p className="text-xs text-slate-500 truncate mt-0.5">{item.desc}</p>
-                        </div>
-                      </Link>
-                    ))}
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center justify-between">
+                              <span className="text-sm font-bold text-slate-800 group-hover:text-primary-600 transition">
+                                {item.title}
+                              </span>
+                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">
+                                {item.badge}
+                              </span>
+                            </div>
+                            <p className="text-xs text-slate-500 truncate mt-0.5">{item.desc}</p>
+                          </div>
+                        </Link>
+                      );
+                    })}
                   </div>
                   <div className="mt-2 pt-2 border-t border-slate-100 px-3 flex justify-between items-center text-xs">
                     <span className="text-slate-500">Custom business setups?</span>
                     <Link
                       to="/contact"
                       onClick={() => setIsServicesMenuOpen(false)}
-                      className="text-primary-600 font-bold hover:underline"
+                      className="text-primary-700 font-bold hover:underline"
                     >
                       Inquire now &rarr;
                     </Link>
@@ -211,86 +269,120 @@ const Header: React.FC = () => {
 
               <Link
                 to="/about"
-                className="px-4 py-2 text-sm font-semibold text-slate-700 hover:text-primary-600 rounded-lg hover:bg-slate-100 transition"
+                aria-current={isRouteActive('/about') ? 'page' : undefined}
+                className={navLinkClass(isRouteActive('/about'))}
               >
-                About
+                <span>About</span>
+                {isRouteActive('/about') && (
+                  <span aria-hidden="true" className="absolute left-3 right-3 bottom-1 h-0.5 rounded-full bg-primary-600" />
+                )}
               </Link>
 
-              <Link
-                to="/#amc-calculator"
-                className="px-4 py-2 text-sm font-semibold text-slate-700 hover:text-primary-600 rounded-lg hover:bg-slate-100 transition"
-              >
-                AMC Estimator
+              <Link to="/#amc-calculator" className={navLinkClass(false)}>
+                <span>AMC Estimator</span>
               </Link>
 
               <Link
                 to="/blog"
-                className="px-4 py-2 text-sm font-semibold text-slate-700 hover:text-primary-600 rounded-lg hover:bg-slate-100 transition"
+                aria-current={isRouteActive('/blog') ? 'page' : undefined}
+                className={navLinkClass(isRouteActive('/blog'))}
               >
-                Blog
+                <span>Blog</span>
+                {isRouteActive('/blog') && (
+                  <span aria-hidden="true" className="absolute left-3 right-3 bottom-1 h-0.5 rounded-full bg-primary-600" />
+                )}
               </Link>
 
               <Link
                 to="/contact"
-                className="px-4 py-2 text-sm font-semibold text-slate-700 hover:text-primary-600 rounded-lg hover:bg-slate-100 transition"
+                aria-current={isRouteActive('/contact') ? 'page' : undefined}
+                className={navLinkClass(isRouteActive('/contact'))}
               >
-                Contact
+                <span>Contact</span>
+                {isRouteActive('/contact') && (
+                  <span aria-hidden="true" className="absolute left-3 right-3 bottom-1 h-0.5 rounded-full bg-primary-600" />
+                )}
               </Link>
             </nav>
 
-            {/* Right Quick Action Button */}
-            <div className="hidden lg:flex items-center space-x-3">
+            {/* Right Quick Action Buttons */}
+            <div className="hidden lg:flex items-center space-x-2 xl:space-x-2.5 flex-shrink-0">
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new CustomEvent('open-n4t-search'))}
+                aria-label="Quick search services and guides (Ctrl+K)"
+                title="Quick Search (Ctrl+K)"
+                className="inline-flex items-center space-x-1.5 px-3 py-2 rounded-full text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200/80 border border-slate-200 transition whitespace-nowrap"
+              >
+                <Search className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
+                <span className="hidden xl:inline">Search</span>
+                <kbd className="hidden xl:inline-block px-1.5 py-0.5 text-[10px] font-mono bg-white border border-slate-200 rounded text-slate-500">
+                  ⌘K
+                </kbd>
+              </button>
+
               <button
                 type="button"
                 onClick={() => window.dispatchEvent(new CustomEvent('open-n4t-chatbot'))}
-                className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-full text-xs font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 shadow-sm transition hover:scale-105"
+                className="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-full text-xs font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 shadow-sm transition hover:scale-105 whitespace-nowrap"
               >
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span>
-                  <span aria-hidden="true">🤖 </span>AI IT Assistant
-                </span>
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true"></span>
+                <Bot className="w-3.5 h-3.5 text-blue-700" aria-hidden="true" />
+                <span>AI Assistant</span>
               </button>
 
-              <Link
-                to="/contact"
-                onClick={() => trackEvent('get_quote_click', { location: 'header_desktop' })}
-                className="inline-flex items-center justify-center px-6 py-2.5 rounded-full text-sm font-bold text-white bg-gradient-to-r from-primary-600 to-secondary-600 hover:from-primary-700 hover:to-secondary-700 shadow-md shadow-blue-500/20 hover:shadow-lg transition duration-200"
-              >
-                <span>Get Instant Quote</span>
-                <svg className="w-4 h-4 ml-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                </svg>
-              </Link>
+              <Magnet padding={30} strength={0.14}>
+                <Link
+                  to="/contact"
+                  onClick={() => trackEvent('get_quote_click', { location: 'header_desktop' })}
+                  className="inline-flex items-center justify-center px-5 py-2.5 rounded-full text-sm font-bold text-white bg-gradient-to-r from-primary-600 to-secondary-600 hover:from-primary-700 hover:to-secondary-700 shadow-md shadow-blue-500/20 hover:shadow-lg transition duration-200 whitespace-nowrap"
+                >
+                  <span>Get Quote</span>
+                  <ArrowRight className="w-4 h-4 ml-1.5" aria-hidden="true" />
+                </Link>
+              </Magnet>
             </div>
 
-            {/* Mobile Hamburger Button */}
-            <button
-              type="button"
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="lg:hidden p-2 rounded-xl text-slate-700 hover:text-slate-900 bg-slate-100 border border-slate-200"
-              aria-label="Toggle Navigation"
-              aria-expanded={isMenuOpen}
-            >
-              {isMenuOpen ? (
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              ) : (
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16m-7 6h7" />
-                </svg>
-              )}
-            </button>
+            {/* Mobile Controls */}
+            <div className="lg:hidden flex items-center space-x-2">
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new CustomEvent('open-n4t-search'))}
+                aria-label="Open quick search"
+                className="p-2.5 rounded-xl text-slate-700 hover:text-slate-900 bg-slate-100 border border-slate-200"
+              >
+                <Search className="w-5 h-5" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsMenuOpen(!isMenuOpen)}
+                className="p-2.5 rounded-xl text-slate-700 hover:text-slate-900 bg-slate-100 border border-slate-200"
+                aria-label="Toggle Navigation"
+                aria-expanded={isMenuOpen}
+                aria-controls="mobile-nav-drawer"
+              >
+                {isMenuOpen ? (
+                  <X className="w-5 h-5" aria-hidden="true" />
+                ) : (
+                  <Menu className="w-5 h-5" aria-hidden="true" />
+                )}
+              </button>
+            </div>
           </div>
 
-          {/* Mobile Drawer Menu (Light Mode) */}
+          {/* Mobile Drawer Menu */}
           {isMenuOpen && (
-            <div className="lg:hidden mt-3 p-4 bg-white border border-slate-200 rounded-2xl shadow-xl">
+            <div id="mobile-nav-drawer" className="lg:hidden mt-3 p-4 bg-white border border-slate-200 rounded-2xl shadow-xl">
               <nav aria-label="Mobile Navigation" className="flex flex-col space-y-1">
                 <Link
                   to="/"
+                  aria-current={isRouteActive('/') ? 'page' : undefined}
                   onClick={() => setIsMenuOpen(false)}
-                  className="px-4 py-2.5 text-sm font-bold text-slate-800 rounded-lg hover:bg-slate-100"
+                  className={`px-4 py-2.5 text-sm font-bold rounded-lg ${
+                    isRouteActive('/')
+                      ? 'bg-blue-50 text-primary-700 border-l-4 border-primary-600'
+                      : 'text-slate-800 hover:bg-slate-100'
+                  }`}
                 >
                   Home
                 </Link>
@@ -300,26 +392,26 @@ const Header: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setIsMobileServicesOpen(!isMobileServicesOpen)}
-                    className="w-full flex justify-between items-center px-4 py-2.5 text-sm font-bold text-slate-800 rounded-lg hover:bg-slate-100"
+                    className={`w-full flex justify-between items-center px-4 py-2.5 text-sm font-bold rounded-lg ${
+                      isRouteActive('/services')
+                        ? 'bg-blue-50 text-primary-700 border-l-4 border-primary-600'
+                        : 'text-slate-800 hover:bg-slate-100'
+                    }`}
                     aria-expanded={isMobileServicesOpen}
                   >
                     <span>Our Services</span>
-                    <svg
+                    <ChevronDown
                       className={`w-4 h-4 transform transition-transform ${
                         isMobileServicesOpen ? 'rotate-180 text-primary-600' : ''
                       }`}
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
                       aria-hidden="true"
-                    >
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
-                    </svg>
+                    />
                   </button>
                   {isMobileServicesOpen && (
                     <div className="ml-3 pl-3 border-l-2 border-slate-200 space-y-1 py-1">
                       <Link
                         to="/services"
+                        aria-current={pathname === '/services' ? 'page' : undefined}
                         onClick={() => setIsMenuOpen(false)}
                         className="block px-3 py-2 text-xs font-bold text-primary-700 rounded-md hover:bg-slate-50"
                       >
@@ -329,8 +421,13 @@ const Header: React.FC = () => {
                         <Link
                           key={item.path}
                           to={item.path}
+                          aria-current={pathname === item.path ? 'page' : undefined}
                           onClick={() => setIsMenuOpen(false)}
-                          className="block px-3 py-2 text-xs font-semibold text-slate-600 hover:text-primary-600 rounded-md hover:bg-slate-50"
+                          className={`block px-3 py-2 text-xs font-semibold rounded-md ${
+                            pathname === item.path
+                              ? 'bg-blue-50 text-primary-700'
+                              : 'text-slate-600 hover:text-primary-600 hover:bg-slate-50'
+                          }`}
                         >
                           {item.title}
                         </Link>
@@ -341,8 +438,13 @@ const Header: React.FC = () => {
 
                 <Link
                   to="/about"
+                  aria-current={isRouteActive('/about') ? 'page' : undefined}
                   onClick={() => setIsMenuOpen(false)}
-                  className="px-4 py-2.5 text-sm font-bold text-slate-800 rounded-lg hover:bg-slate-100"
+                  className={`px-4 py-2.5 text-sm font-bold rounded-lg ${
+                    isRouteActive('/about')
+                      ? 'bg-blue-50 text-primary-700 border-l-4 border-primary-600'
+                      : 'text-slate-800 hover:bg-slate-100'
+                  }`}
                 >
                   About N4T
                 </Link>
@@ -357,16 +459,26 @@ const Header: React.FC = () => {
 
                 <Link
                   to="/blog"
+                  aria-current={isRouteActive('/blog') ? 'page' : undefined}
                   onClick={() => setIsMenuOpen(false)}
-                  className="px-4 py-2.5 text-sm font-bold text-slate-800 rounded-lg hover:bg-slate-100"
+                  className={`px-4 py-2.5 text-sm font-bold rounded-lg ${
+                    isRouteActive('/blog')
+                      ? 'bg-blue-50 text-primary-700 border-l-4 border-primary-600'
+                      : 'text-slate-800 hover:bg-slate-100'
+                  }`}
                 >
                   Blog &amp; Guides
                 </Link>
 
                 <Link
                   to="/contact"
+                  aria-current={isRouteActive('/contact') ? 'page' : undefined}
                   onClick={() => setIsMenuOpen(false)}
-                  className="px-4 py-2.5 text-sm font-bold text-slate-800 rounded-lg hover:bg-slate-100"
+                  className={`px-4 py-2.5 text-sm font-bold rounded-lg ${
+                    isRouteActive('/contact')
+                      ? 'bg-blue-50 text-primary-700 border-l-4 border-primary-600'
+                      : 'text-slate-800 hover:bg-slate-100'
+                  }`}
                 >
                   Contact &amp; Support
                 </Link>
@@ -380,10 +492,9 @@ const Header: React.FC = () => {
                     }}
                     className="w-full flex items-center justify-center space-x-2 bg-blue-50 border border-blue-200 text-blue-700 font-bold py-2.5 px-4 rounded-xl shadow-sm"
                   >
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span>
-                      <span aria-hidden="true">🤖 </span>Chat with N4T AI Assistant
-                    </span>
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true"></span>
+                    <Bot className="w-4 h-4 text-blue-700" aria-hidden="true" />
+                    <span>Chat with N4T AI Assistant</span>
                   </button>
 
                   <Link
@@ -400,7 +511,7 @@ const Header: React.FC = () => {
                     <a
                       href={SITE_CONFIG.phones[0].href}
                       onClick={() => trackEvent('tel_click', { location: 'header_mobile' })}
-                      className="flex items-center text-primary-600 font-semibold py-1"
+                      className="flex items-center text-primary-700 font-semibold py-1.5"
                     >
                       <PhoneIcon className="w-3.5 h-3.5 mr-1" />
                       {SITE_CONFIG.phones[0].display}
@@ -410,7 +521,7 @@ const Header: React.FC = () => {
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => trackEvent('whatsapp_click', { location: 'header_mobile' })}
-                      className="flex items-center text-emerald-700 font-semibold py-1"
+                      className="flex items-center text-emerald-700 font-semibold py-1.5"
                     >
                       <WhatsAppIcon className="w-3.5 h-3.5 mr-1" />
                       WhatsApp
