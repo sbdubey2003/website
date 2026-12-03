@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { SITE_CONFIG } from '../data/siteConfig';
 import { trackEvent } from '../utils/analytics';
 
 export interface ChatMessage {
@@ -432,7 +433,7 @@ export const AIChatBot: React.FC<{ defaultOpen?: boolean }> = ({ defaultOpen = f
           `• **Primary Phone / WhatsApp**: +91 7988678921\n` +
           `• **Alternate Hotline**: +91 8901996668\n` +
           `• **Official Email**: sbdubey@n4t.in / support@n4t.in\n` +
-          `• **WhatsApp Quick Link**: [Click here to chat](https://wa.me/message/PTHIABDDRPO4E1)\n` +
+          `• **WhatsApp Quick Link**: [Click here to chat](${SITE_CONFIG.whatsappUrl})\n` +
           `• **Office**: Faridabad, Haryana - 121003\n` +
           `• **Operating Hours**: 24 Hours / 7 Days a week active support desk.\n\n` +
           `You can reach out anytime, we respond promptly!`,
@@ -530,7 +531,7 @@ export const AIChatBot: React.FC<{ defaultOpen?: boolean }> = ({ defaultOpen = f
   const handleActionClick = (action: { actionType: string; payload: string }) => {
     if (action.actionType === 'whatsapp') {
       trackEvent('whatsapp_click', { location: 'ai_chatbot' });
-      const url = `https://wa.me/message/PTHIABDDRPO4E1?text=${encodeURIComponent(action.payload)}`;
+      const url = `${SITE_CONFIG.whatsappUrl}?text=${encodeURIComponent(action.payload)}`;
       window.open(url, '_blank');
     } else if (action.actionType === 'call') {
       trackEvent('tel_click', { location: 'ai_chatbot' });

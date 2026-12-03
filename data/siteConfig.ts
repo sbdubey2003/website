@@ -49,7 +49,7 @@ export const SITE_CONFIG = {
       href: 'mailto:support@n4t.in',
     },
   ],
-  whatsappUrl: 'https://wa.me/message/PTHIABDDRPO4E1',
+  whatsappUrl: 'https://wa.me/network4technologies',
   openingHoursDisplay: '24 Hours / 7 Days a Week',
   openingHoursSchema: 'Mo-Su 00:00-23:59',
   socialProfiles: {
